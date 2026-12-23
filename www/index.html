@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Jungle Ludo 3D — V4</title>
+<title>Jungle Ludo 3D — V5</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
-  body { background: #06150c; color: #fff; font-family: system-ui, -apple-system, sans-serif; overflow: hidden; height: 100vh; width: 100vw; }
+  body { background: #05120a; color: #fff; font-family: system-ui, -apple-system, sans-serif; overflow: hidden; height: 100vh; width: 100vw; }
   #game-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 
   .hud-top {
@@ -16,17 +16,17 @@
   }
   .turn-pill {
     pointer-events: auto;
-    background: rgba(7, 20, 12, 0.9);
+    background: rgba(6, 18, 11, 0.92);
     border: 2px solid #facc15;
     border-radius: 999px; padding: 7px 14px;
     font-weight: 800; font-size: 13px;
     display: flex; align-items: center; gap: 8px;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.55);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.6);
   }
-  .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; box-shadow: 0 0 8px currentColor; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; box-shadow: 0 0 10px currentColor; }
   .top-btns { display: flex; gap: 5px; pointer-events: auto; }
   .btn-icon {
-    background: rgba(7, 20, 12, 0.9);
+    background: rgba(6, 18, 11, 0.92);
     border: 1px solid rgba(255,255,255,0.28);
     color: #fff; border-radius: 10px;
     padding: 7px 10px; font-size: 11px; font-weight: 700; cursor: pointer;
@@ -38,10 +38,20 @@
     color: #fff; font-weight: 800; font-size: 13.5px;
     padding: 8px 18px; border-radius: 999px;
     opacity: 0; pointer-events: none; transition: all 0.22s ease;
-    z-index: 25; box-shadow: 0 8px 24px rgba(0,0,0,0.65); text-align: center;
-    border: 1px solid #fde047; max-width: 90vw;
+    z-index: 25; box-shadow: 0 8px 24px rgba(0,0,0,0.7); text-align: center;
+    border: 1px solid #fde047; max-width: 92vw;
   }
   #toast.show { opacity: 1; transform: translateX(-50%) scale(1); }
+
+  #fx-banner {
+    position: fixed; top: 38%; left: 50%; transform: translate(-50%, -50%) scale(0.5);
+    font-size: 32px; font-weight: 900; color: #fde047;
+    text-shadow: 0 4px 20px rgba(0,0,0,0.9), 0 0 18px #f59e0b;
+    pointer-events: none; opacity: 0; z-index: 30;
+    transition: all 0.28s cubic-bezier(.18,.89,.32,1.28);
+    white-space: nowrap;
+  }
+  #fx-banner.show { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
 
   .hud-bottom {
     position: fixed; bottom: 12px; left: 10px; right: 10px;
@@ -50,52 +60,62 @@
   }
   .score-box {
     pointer-events: auto;
-    background: rgba(7, 20, 12, 0.9);
+    background: rgba(6, 18, 11, 0.9);
     border: 1px solid rgba(255,255,255,0.22);
     border-radius: 14px; padding: 8px 11px;
     font-size: 11px; display: flex; flex-direction: column; gap: 3px;
-    min-width: 112px;
+    min-width: 114px;
   }
   .score-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 
   .dice-panel {
     pointer-events: auto;
-    background: rgba(7, 20, 12, 0.93);
+    background: rgba(6, 18, 11, 0.94);
     border: 2px solid #facc15;
     border-radius: 18px; padding: 9px 14px;
     display: flex; align-items: center; gap: 11px;
-    box-shadow: 0 10px 28px rgba(0,0,0,0.65);
+    box-shadow: 0 10px 28px rgba(0,0,0,0.7);
   }
   #dice-btn {
-    width: 58px; height: 58px; border-radius: 14px;
+    width: 60px; height: 60px; border-radius: 14px;
     border: none; cursor: pointer;
     background: linear-gradient(145deg, #fffdf2, #cbd5e1);
-    color: #0f172a; font-size: 30px; font-weight: 900;
-    box-shadow: 0 5px 0 #64748b, 0 8px 16px rgba(0,0,0,0.45);
+    color: #0f172a; font-size: 32px; font-weight: 900;
+    box-shadow: 0 5px 0 #64748b, 0 8px 18px rgba(0,0,0,0.5);
     transition: transform 0.1s;
   }
   #dice-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #64748b; }
-  #dice-btn.rolling { animation: spinDice 0.12s linear infinite; }
-  @keyframes spinDice { 0% { transform: rotate(0deg) scale(1.08); } 50% { transform: rotate(180deg) scale(0.94); } 100% { transform: rotate(360deg) scale(1.08); } }
+  #dice-btn.rolling { animation: tumbleDice 0.12s linear infinite; }
+  @keyframes tumbleDice {
+    0% { transform: rotate(0deg) scale(1.1); }
+    50% { transform: rotate(180deg) scale(0.92); }
+    100% { transform: rotate(360deg) scale(1.1); }
+  }
 
-  .dice-info { display: flex; flex-direction: column; gap: 2px; max-width: 118px; }
+  .dice-info { display: flex; flex-direction: column; gap: 2px; max-width: 120px; }
   .dice-info .label { font-size: 10px; color: #cbd5e1; text-transform: uppercase; letter-spacing: 0.4px; }
   .dice-info .status { font-size: 12px; font-weight: 800; color: #fde047; line-height: 1.25; }
 
   .modal-backdrop {
     position: fixed; inset: 0;
-    background: radial-gradient(circle at center, rgba(14,42,25,0.92), rgba(4,10,6,0.97));
+    background: radial-gradient(circle at center, rgba(14,42,25,0.93), rgba(4,10,6,0.98));
     display: flex; align-items: center; justify-content: center;
     z-index: 50; padding: 16px;
   }
   .modal-card {
     background: linear-gradient(180deg, #163b25, #091a10);
     border: 2px solid #facc15;
-    border-radius: 22px; padding: 24px 20px; width: 100%; max-width: 355px;
-    text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.8);
+    border-radius: 22px; padding: 24px 20px; width: 100%; max-width: 360px;
+    text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.85);
   }
-  .modal-card h1 { font-size: 26px; color: #facc15; margin-bottom: 6px; text-shadow: 0 2px 12px rgba(250,204,21,0.4); }
-  .modal-card p { font-size: 12.5px; color: #cbd5e1; margin-bottom: 18px; line-height: 1.45; }
+  .modal-card h1 { font-size: 26px; color: #facc15; margin-bottom: 6px; text-shadow: 0 2px 12px rgba(250,204,21,0.45); }
+  .modal-card p { font-size: 12.5px; color: #cbd5e1; margin-bottom: 14px; line-height: 1.45; }
+  .pill-row { display: flex; gap: 8px; margin-bottom: 14px; }
+  .opt-pill {
+    flex: 1; padding: 8px; border-radius: 10px; border: 1px solid rgba(250,204,21,0.4);
+    background: rgba(0,0,0,0.3); color: #e2e8f0; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .opt-pill.active { background: #facc15; color: #111; border-color: #facc15; }
   .mode-btn {
     width: 100%; padding: 13px; margin-bottom: 10px;
     border: none; border-radius: 12px; font-size: 15px; font-weight: 800; cursor: pointer;
@@ -126,6 +146,7 @@
 </div>
 
 <div id="toast"></div>
+<div id="fx-banner"></div>
 
 <div class="hud-bottom">
   <div class="score-box" id="score-box"></div>
@@ -140,8 +161,12 @@
 
 <div class="modal-backdrop" id="start-modal">
   <div class="modal-card">
-    <h1>🦁 JUNGLE LUDO 3D</h1>
-    <p>V4 Upgrade: Smart AI • Touch Camera Rotate • Glowing 3D Power Lockets • Full 52-Tile Board • Cinematic Takedown!</p>
+    <h1>🦁 JUNGLE LUDO V5</h1>
+    <p>Pinch Zoom & Orbit • Haptics • 3D Power Lockets • Smart AI • Cinematic Takedown FX!</p>
+    <div class="pill-row">
+      <button class="opt-pill active" id="tok-4" onclick="setTokenCount(4)">Classic (4 Goti)</button>
+      <button class="opt-pill" id="tok-2" onclick="setTokenCount(2)">Fast (2 Goti)</button>
+    </div>
     <button class="mode-btn" onclick="startGame('ai')">▶ Play vs Smart AI</button>
     <button class="mode-btn secondary" onclick="startGame('local')">👥 Pass N Play (4 Players)</button>
   </div>
@@ -158,10 +183,11 @@
 <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
 <script src="https://unpkg.com/three@0.160.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
-// Future .glb model hook: jab realistic .glb files ready hon, URL yahan dalen
 const ANIMAL_GLB_URLS = { red: "", green: "", yellow: "", blue: "" };
 
-/* ---------------- AUDIO ENGINE (Web Audio API) ---------------- */
+function buzz(ms) { if (navigator.vibrate) navigator.vibrate(ms); }
+
+/* ---------------- AUDIO ENGINE ---------------- */
 let audioCtx = null, sfxEnabled = true;
 function initAudio() {
   if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -179,8 +205,8 @@ function playTone(f1, f2, dur, type='sine', vol=0.14) {
 }
 const SFX = {
   click: () => playTone(620, 400, 0.06, 'triangle', 0.1),
-  dice: () => { for (let i=0; i<5; i++) setTimeout(() => playTone(240+Math.random()*200, 120, 0.05, 'square', 0.06), i*60); },
-  hop: () => playTone(340, 620, 0.09, 'sine', 0.11),
+  dice: () => { for (let i=0; i<5; i++) setTimeout(() => playTone(240+Math.random()*200, 120, 0.05, 'square', 0.06), i*55); },
+  hop: () => playTone(350, 650, 0.09, 'sine', 0.11),
   six: () => { playTone(392, 784, 0.14, 'triangle', 0.15); setTimeout(() => playTone(523, 1046, 0.22, 'sine', 0.16), 100); },
   power: () => { playTone(520, 1300, 0.28, 'sine', 0.16); setTimeout(() => playTone(780, 1600, 0.24, 'triangle', 0.13), 120); },
   cut: (id) => {
@@ -198,7 +224,7 @@ document.getElementById('sound-btn').onclick = () => {
 };
 document.getElementById('menu-btn').onclick = () => location.reload();
 
-/* ---------------- THREE.JS SCENE & TOUCH ORBIT CAMERA ---------------- */
+/* ---------------- THREE.JS SCENE & PINCH/ORBIT CAMERA ---------------- */
 const canvas = document.getElementById('game-canvas');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -207,12 +233,11 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x0c2817);
-scene.fog = new THREE.FogExp2(0x0c2817, 0.019);
+scene.background = new THREE.Color(0x0b2616);
+scene.fog = new THREE.FogExp2(0x0b2616, 0.018);
 
-const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 120);
+const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 130);
 let camYaw = 0, camPitch = 0.96, camDist = 25.5;
-let isDragging = false, lastX = 0, lastY = 0, dragMoved = false;
 let focusOverride = null, shakeIntensity = 0;
 
 function getOrbitPos() {
@@ -231,8 +256,8 @@ document.getElementById('cam-btn').onclick = () => {
   camYaw = 0; camPitch = 0.96; camDist = 25.5; focusOverride = null; SFX.click();
 };
 
-scene.add(new THREE.HemisphereLight(0xd9f99d, 0x1e3a24, 0.9));
-const sun = new THREE.DirectionalLight(0xfffbeb, 1.5);
+scene.add(new THREE.HemisphereLight(0xd9f99d, 0x1e3a24, 0.92));
+const sun = new THREE.DirectionalLight(0xfffbeb, 1.55);
 sun.position.set(11, 26, 13);
 sun.castShadow = true;
 sun.shadow.mapSize.width = 1024; sun.shadow.mapSize.height = 1024;
@@ -241,8 +266,8 @@ sun.shadow.camera.top = 13; sun.shadow.camera.bottom = -13;
 scene.add(sun);
 
 const ground = new THREE.Mesh(
-  new THREE.CircleGeometry(44, 48),
-  new THREE.MeshStandardMaterial({ color: 0x184222, roughness: 0.96 })
+  new THREE.CircleGeometry(46, 48),
+  new THREE.MeshStandardMaterial({ color: 0x174020, roughness: 0.96 })
 );
 ground.rotation.x = -Math.PI / 2; ground.position.y = -0.45; ground.receiveShadow = true;
 scene.add(ground);
@@ -276,18 +301,18 @@ for (let i=0; i<5; i++) {
 }
 
 const particles = [];
-function spawnBurst(pos, colorHex, count = 18) {
+function spawnBurst(pos, colorHex, count = 20) {
   const mat = new THREE.MeshBasicMaterial({ color: colorHex });
   for (let i=0; i<count; i++) {
     const m = new THREE.Mesh(new THREE.DodecahedronGeometry(0.12 + Math.random()*0.1, 0), mat);
     m.position.copy(pos); m.position.y += 0.35;
-    const v = new THREE.Vector3((Math.random()-0.5)*0.22, 0.16+Math.random()*0.2, (Math.random()-0.5)*0.22);
+    const v = new THREE.Vector3((Math.random()-0.5)*0.24, 0.16+Math.random()*0.22, (Math.random()-0.5)*0.24);
     scene.add(m);
     particles.push({ mesh: m, vel: v, life: 1 });
   }
 }
 
-/* ---------------- CLASSIC 15x15 LUDO BOARD ---------------- */
+/* ---------------- CLASSIC 15x15 BOARD ---------------- */
 function gridToWorld(r, c) { return new THREE.Vector3((c - 7) * CELL, 0, (r - 7) * CELL); }
 
 const OUTER_RC = [
@@ -324,15 +349,13 @@ OUTER_POS.forEach((p, idx) => {
   tile.position.set(p.x, 0.06, p.z); tile.receiveShadow = true;
   scene.add(tile);
 
-  // Floating 3D Golden Locket on Power Tiles
   if (POWER_TILES.has(idx)) {
     const locket = new THREE.Mesh(
       new THREE.OctahedronGeometry(0.24, 0),
       new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xd97706, roughness: 0.2, metalness: 0.85 })
     );
     locket.position.set(p.x, 0.55, p.z);
-    scene.add(locket);
-    locketMeshes.push(locket);
+    scene.add(locket); locketMeshes.push(locket);
   }
 });
 
@@ -380,12 +403,12 @@ const glow = new THREE.Mesh(new THREE.SphereGeometry(0.48, 12, 12), new THREE.Me
 glow.position.y = 0.35;
 caveGroup.add(rock, glow); scene.add(caveGroup);
 
-/* ---------------- PROCEDURAL ANIMALS + .GLB LOADER HOOK ---------------- */
+/* ---------------- PROCEDURAL ANIMALS + .GLB LOADER ---------------- */
 function createAnimalMesh(teamId, hex) {
   const g = new THREE.Group();
   const mat = new THREE.MeshStandardMaterial({ color: hex, roughness: 0.4, metalness: 0.08 });
   const inner = new THREE.Group();
-  if (teamId === 'red') { // Lion
+  if (teamId === 'red') {
     const body = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.34, 0.58), mat);
     body.position.y = 0.28; body.castShadow = true;
     const mane = new THREE.Mesh(new THREE.DodecahedronGeometry(0.32, 0), new THREE.MeshStandardMaterial({ color: 0x7c2d12, roughness: 0.8 }));
@@ -393,7 +416,7 @@ function createAnimalMesh(teamId, hex) {
     const snout = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.14, 0.16), mat);
     snout.position.set(0, 0.44, 0.48);
     inner.add(body, mane, snout);
-  } else if (teamId === 'green') { // Snake
+  } else if (teamId === 'green') {
     const coil = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.1, 10, 20), mat);
     coil.rotation.x = Math.PI/2; coil.position.y = 0.12; coil.castShadow = true;
     const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 0.42, 8), mat);
@@ -401,7 +424,7 @@ function createAnimalMesh(teamId, hex) {
     const hood = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 8), new THREE.MeshStandardMaterial({ color: 0x16a34a }));
     hood.scale.set(1.25, 1, 0.5); hood.position.set(0, 0.5, 0.12); hood.castShadow = true;
     inner.add(coil, neck, hood);
-  } else if (teamId === 'yellow') { // Monkey
+  } else if (teamId === 'yellow') {
     const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.18, 0.28, 6, 12), mat);
     body.position.y = 0.32; body.castShadow = true;
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 12), new THREE.MeshStandardMaterial({ color: 0x78350f }));
@@ -409,15 +432,14 @@ function createAnimalMesh(teamId, hex) {
     const earL = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), mat); earL.position.set(-0.2, 0.64, 0.04);
     const earR = earL.clone(); earR.position.x = 0.2;
     inner.add(body, head, earL, earR);
-  } else { // Turtle
+  } else {
     const shell = new THREE.Mesh(new THREE.SphereGeometry(0.32, 14, 10, 0, Math.PI*2, 0, Math.PI/2), mat);
     shell.position.y = 0.1; shell.castShadow = true;
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), new THREE.MeshStandardMaterial({ color: 0x166534 }));
     head.position.set(0, 0.2, 0.34); head.castShadow = true;
     inner.add(shell, head);
   }
-  g.add(inner);
-  g.userData.inner = inner;
+  g.add(inner); g.userData.inner = inner;
 
   const ring = new THREE.Mesh(
     new THREE.RingGeometry(0.3, 0.42, 20),
@@ -426,12 +448,10 @@ function createAnimalMesh(teamId, hex) {
   ring.rotation.x = -Math.PI/2; ring.position.y = 0.02;
   g.add(ring); g.userData.ring = ring;
 
-  // Auto-load real .glb if URL is set
   const glbUrl = ANIMAL_GLB_URLS[teamId];
   if (glbUrl && THREE.GLTFLoader) {
     new THREE.GLTFLoader().load(glbUrl, (gltf) => {
-      const m = gltf.scene;
-      m.scale.setScalar(0.6);
+      const m = gltf.scene; m.scale.setScalar(0.6);
       m.traverse(ch => { if (ch.isMesh) ch.castShadow = true; });
       inner.clear(); inner.add(m);
     });
@@ -439,7 +459,7 @@ function createAnimalMesh(teamId, hex) {
   return g;
 }
 
-/* ---------------- GAME STATE & SMART AI ---------------- */
+/* ---------------- GAME STATE ---------------- */
 const TEAMS = [
   { id: 'red',    name: 'Lion',   hex: 0xef4444, start: 0,  lane: HOME_LANES_RC.red,    spots: BASE_YARDS[0].spots },
   { id: 'green',  name: 'Snake',  hex: 0x22c55e, start: 13, lane: HOME_LANES_RC.green,  spots: BASE_YARDS[1].spots },
@@ -448,22 +468,46 @@ const TEAMS = [
 ];
 
 const FINISH_STEP = 57;
+let tokenPerPlayer = 4;
 let gameMode = 'ai', currentTurn = 0, isBusy = false, waitingForPick = false;
 let currentRoll = 0, movableTokens = [], turnTimer = 15, timerInterval = null;
-
 const tokenMeshes = [];
-const players = TEAMS.map((t, pIdx) => {
-  const tokens = t.spots.map(([r,c], tIdx) => {
-    const basePos = gridToWorld(r, c);
-    const mesh = createAnimalMesh(t.id, t.hex);
-    mesh.position.copy(basePos);
-    const tok = { pIdx, tIdx, mesh, basePos, step: -1, finished: false };
-    mesh.userData.tok = tok; scene.add(mesh); tokenMeshes.push(mesh);
-    return tok;
-  });
-  return { ...t, tokens };
-});
+let players = [];
 
+function setTokenCount(n) {
+  tokenPerPlayer = n;
+  document.getElementById('tok-4').classList.toggle('active', n === 4);
+  document.getElementById('tok-2').classList.toggle('active', n === 2);
+  SFX.click();
+}
+
+function buildPlayers() {
+  tokenMeshes.forEach(m => scene.remove(m));
+  tokenMeshes.length = 0;
+  players = TEAMS.map((t, pIdx) => {
+    const activeSpots = t.spots.slice(0, tokenPerPlayer);
+    const tokens = activeSpots.map(([r,c], tIdx) => {
+      const basePos = gridToWorld(r, c);
+      const mesh = createAnimalMesh(t.id, t.hex);
+      mesh.position.copy(basePos);
+      const tok = { pIdx, tIdx, mesh, basePos, step: -1, finished: false };
+      mesh.userData.tok = tok; scene.add(mesh); tokenMeshes.push(mesh);
+      return tok;
+    });
+    return { ...t, tokens };
+  });
+}
+
+function showFxBanner(text) {
+  const el = document.getElementById('fx-banner');
+  el.textContent = text; el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 950);
+}
+function showToast(msg, ms = 1800) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), ms);
+}
 function getTokenWorldPos(p, tok) {
   if (tok.step === -1) return tok.basePos.clone();
   if (tok.step >= FINISH_STEP) return new THREE.Vector3(0, 0.3, 0);
@@ -479,7 +523,7 @@ function getOuterIndex(p, tok) {
 function chooseSmartAIMove(p, list, roll) {
   let best = list[0], bestScore = -999;
   for (const tok of list) {
-    let score = tok.step; // prefer advancing furthest token
+    let score = tok.step;
     if (tok.step === -1 && roll === 6) score += 25;
     const nextStep = tok.step === -1 ? 0 : tok.step + roll;
     if (nextStep >= FINISH_STEP) score += 100;
@@ -490,9 +534,7 @@ function chooseSmartAIMove(p, list, roll) {
       if (!SAFE_TILES.has(nextOuter)) {
         for (const ep of players) {
           if (ep.id === p.id) continue;
-          if (ep.tokens.some(et => !et.finished && getOuterIndex(ep, et) === nextOuter)) {
-            score += 80; // Cut priority!
-          }
+          if (ep.tokens.some(et => !et.finished && getOuterIndex(ep, et) === nextOuter)) score += 80;
         }
       }
     }
@@ -501,11 +543,6 @@ function chooseSmartAIMove(p, list, roll) {
   return best;
 }
 
-function showToast(msg, ms = 1800) {
-  const el = document.getElementById('toast');
-  el.textContent = msg; el.classList.add('show');
-  setTimeout(() => el.classList.remove('show'), ms);
-}
 function updateHUD() {
   const p = players[currentTurn];
   const colorStr = '#' + p.hex.toString(16).padStart(6, '0');
@@ -514,7 +551,7 @@ function updateHUD() {
   document.getElementById('turn-name').textContent = p.name + (gameMode === 'ai' && currentTurn === 0 ? ' (You)' : '');
   document.getElementById('score-box').innerHTML = players.map(pl => {
     const done = pl.tokens.filter(t => t.finished).length;
-    return `<div class="score-row"><span>${pl.name}</span><strong>${done}/4 🏠</strong></div>`;
+    return `<div class="score-row"><span>${pl.name}</span><strong>${done}/${tokenPerPlayer} 🏠</strong></div>`;
   }).join('');
 }
 function resetTimer() {
@@ -530,10 +567,11 @@ function resetTimer() {
   }, 1000);
 }
 function startGame(mode) {
-  initAudio(); SFX.click(); gameMode = mode;
+  initAudio(); SFX.click(); buzz(30);
+  gameMode = mode; buildPlayers();
   document.getElementById('start-modal').style.display = 'none';
   updateHUD(); resetTimer();
-  showToast('🎲 Ungli se board ghuma sakte ho • 6 laakar start karo!');
+  showToast('🎲 2-finger pinch zoom • 1-finger rotate!');
 }
 function clearHighlights() {
   tokenMeshes.forEach(m => { m.userData.ring.material.color.setHex(0xffffff); m.userData.ring.scale.setScalar(1); });
@@ -542,7 +580,7 @@ function highlightMovable(list) {
   clearHighlights();
   list.forEach(tok => {
     tok.mesh.userData.ring.material.color.setHex(0x22ff55);
-    tok.mesh.userData.ring.scale.setScalar(1.4);
+    tok.mesh.userData.ring.scale.setScalar(1.42);
   });
 }
 async function moveSmooth(mesh, target, ms = 180) {
@@ -565,9 +603,10 @@ async function executeMove(tok) {
   let extraTurn = (currentRoll === 6);
 
   if (tok.step === -1 && currentRoll === 6) {
-    tok.step = 0; SFX.six();
+    tok.step = 0; SFX.six(); buzz(40);
+    showFxBanner('ENTRY! 🎉');
     const wp = getTokenWorldPos(p, tok);
-    spawnBurst(wp, p.hex, 16);
+    spawnBurst(wp, p.hex, 18);
     await moveSmooth(tok.mesh, wp, 300);
   } else {
     for (let i=0; i<currentRoll; i++) {
@@ -579,9 +618,10 @@ async function executeMove(tok) {
 
   const oIdx = getOuterIndex(p, tok);
   if (oIdx !== -1 && POWER_TILES.has(oIdx)) {
-    SFX.power();
+    SFX.power(); buzz([30, 30, 50]);
+    showFxBanner('+3 BOOST! ⚡');
     showToast(`⚡ POWER LOCKET! +3 Extra Steps`);
-    spawnBurst(tok.mesh.position, 0xfacc15, 24);
+    spawnBurst(tok.mesh.position, 0xfacc15, 26);
     for (let i=0; i<3; i++) {
       if (tok.step >= FINISH_STEP) break;
       tok.step++; SFX.hop();
@@ -591,13 +631,13 @@ async function executeMove(tok) {
 
   if (tok.step >= FINISH_STEP) {
     tok.finished = true; extraTurn = true;
-    SFX.home(); spawnBurst(new THREE.Vector3(0,0.5,0), p.hex, 30);
-    showToast(`🏠 ${p.name} का जानवर गुफा में पहुँच गया!`);
+    SFX.home(); buzz(70); showFxBanner('CAVE HOME! 🏠');
+    spawnBurst(new THREE.Vector3(0,0.5,0), p.hex, 32);
     if (p.tokens.every(t => t.finished)) {
       SFX.win(); clearInterval(timerInterval);
       focusCamera(new THREE.Vector3(0, 6, 7), new THREE.Vector3(0, 0.5, 0), 5000, 0.16);
       document.getElementById('winner-title').textContent = `🏆 ${p.name.toUpperCase()} WINS!`;
-      document.getElementById('winner-desc').textContent = `${p.name} के चारों जानवर गुफा में पहुँच गए!`;
+      document.getElementById('winner-desc').textContent = `${p.name} के सभी जानवर गुफा में पहुँच गए!`;
       document.getElementById('result-modal').style.display = 'flex';
       return;
     }
@@ -612,8 +652,9 @@ async function executeMove(tok) {
           extraTurn = true;
           const pos = OUTER_POS[finalOuter];
           focusCamera(new THREE.Vector3(pos.x + 2.0, 3.8, pos.z + 4.4), pos, 1400, 0.3);
-          SFX.cut(p.id);
-          spawnBurst(pos, 0xffedd5, 34);
+          SFX.cut(p.id); buzz([60, 40, 80]);
+          showFxBanner('TAKEDOWN! 💥');
+          spawnBurst(pos, 0xffedd5, 36);
           showToast(`💥 ${p.name} ने ${enemyP.name} को उड़ा दिया! Extra Turn!`);
           await new Promise(r => setTimeout(r, 380));
           eTok.step = -1;
@@ -635,7 +676,7 @@ async function executeMove(tok) {
 
 async function rollDice() {
   if (isBusy) return;
-  isBusy = true; initAudio();
+  isBusy = true; initAudio(); buzz(25);
   const btn = document.getElementById('dice-btn'), hint = document.getElementById('action-hint');
   btn.classList.add('rolling'); hint.textContent = 'Rolling...'; SFX.dice();
   await new Promise(r => setTimeout(r, 600));
@@ -668,21 +709,39 @@ function nextTurn() {
 }
 document.getElementById('dice-btn').onclick = () => { if (!(gameMode === 'ai' && currentTurn !== 0)) rollDice(); };
 
-/* ---------------- TOUCH DRAG (ORBIT) & TOKEN TAP ---------------- */
+/* ---------------- TOUCH ORBIT + PINCH ZOOM + RAYCASTER ---------------- */
 const raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2();
+const activePointers = new Map();
+let lastPinchDist = 0, dragMoved = false;
+
 canvas.addEventListener('pointerdown', (e) => {
-  isDragging = true; dragMoved = false; lastX = e.clientX; lastY = e.clientY;
+  activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  dragMoved = false;
+  if (activePointers.size === 2) {
+    const pts = [...activePointers.values()];
+    lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+  }
 });
 canvas.addEventListener('pointermove', (e) => {
-  if (!isDragging) return;
-  const dx = e.clientX - lastX, dy = e.clientY - lastY;
+  const prev = activePointers.get(e.pointerId);
+  if (!prev) return;
+  if (activePointers.size === 2) {
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const pts = [...activePointers.values()];
+    const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    if (lastPinchDist > 0) camDist = Math.max(12, Math.min(36, camDist - (dist - lastPinchDist) * 0.06));
+    lastPinchDist = dist; dragMoved = true;
+    return;
+  }
+  const dx = e.clientX - prev.x, dy = e.clientY - prev.y;
   if (Math.hypot(dx, dy) > 4) dragMoved = true;
   camYaw -= dx * 0.007;
-  camPitch = Math.max(0.45, Math.min(1.42, camPitch + dy * 0.006));
-  lastX = e.clientX; lastY = e.clientY;
+  camPitch = Math.max(0.42, Math.min(1.42, camPitch + dy * 0.006));
+  activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 });
 canvas.addEventListener('pointerup', (e) => {
-  isDragging = false;
+  activePointers.delete(e.pointerId);
+  if (activePointers.size < 2) lastPinchDist = 0;
   if (dragMoved || !waitingForPick) return;
   pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
   pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
@@ -694,6 +753,7 @@ canvas.addEventListener('pointerup', (e) => {
     if (obj && obj.userData.tok) executeMove(obj.userData.tok);
   }
 });
+canvas.addEventListener('pointercancel', (e) => activePointers.delete(e.pointerId));
 
 /* ---------------- RENDER LOOP ---------------- */
 function animate() {
@@ -709,13 +769,11 @@ function animate() {
   }
   camera.lookAt(targetLook);
 
-  // Power lockets float & spin
   locketMeshes.forEach((l, i) => {
     l.rotation.y = t * 2.2 + i;
     l.position.y = 0.55 + Math.sin(t * 3 + i) * 0.1;
   });
 
-  // Subtle idle breathing for active tokens
   tokenMeshes.forEach((m, i) => {
     if (m.userData.inner) m.userData.inner.position.y = Math.sin(t * 2.8 + i) * 0.025;
   });

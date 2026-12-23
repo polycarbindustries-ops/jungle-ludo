@@ -3,13 +3,12 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Jungle Ludo 3D</title>
+<title>Jungle Ludo 3D — V2</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
-  body { background: #0b1e13; color: #fff; font-family: system-ui, -apple-system, sans-serif; overflow: hidden; height: 100vh; width: 100vw; }
+  body { background: #07190f; color: #fff; font-family: system-ui, -apple-system, sans-serif; overflow: hidden; height: 100vh; width: 100vw; }
   #game-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 
-  /* HUD Overlay */
   .hud-top {
     position: fixed; top: 10px; left: 10px; right: 10px;
     display: flex; justify-content: space-between; align-items: center;
@@ -17,88 +16,86 @@
   }
   .turn-pill {
     pointer-events: auto;
-    background: rgba(10, 25, 15, 0.85);
+    background: rgba(8, 22, 13, 0.88);
     border: 2px solid #facc15;
-    border-radius: 999px;
-    padding: 8px 16px;
-    font-weight: 700; font-size: 14px;
+    border-radius: 999px; padding: 7px 14px;
+    font-weight: 800; font-size: 13px;
     display: flex; align-items: center; gap: 8px;
-    box-shadow: 0 4px 14px rgba(0,0,0,0.45);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.5);
   }
-  .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; box-shadow: 0 0 8px currentColor; }
   .btn-icon {
     pointer-events: auto;
-    background: rgba(10, 25, 15, 0.85);
-    border: 1px solid rgba(255,255,255,0.25);
+    background: rgba(8, 22, 13, 0.88);
+    border: 1px solid rgba(255,255,255,0.28);
     color: #fff; border-radius: 10px;
-    padding: 8px 12px; font-size: 13px; font-weight: 600; cursor: pointer;
+    padding: 7px 11px; font-size: 12px; font-weight: 700; cursor: pointer;
   }
 
-  /* Toast Banner */
   #toast {
-    position: fixed; top: 64px; left: 50%; transform: translateX(-50%) scale(0.9);
-    background: linear-gradient(135deg, #f59e0b, #b45309);
-    color: #fff; font-weight: 800; font-size: 15px;
+    position: fixed; top: 60px; left: 50%; transform: translateX(-50%) scale(0.85);
+    background: linear-gradient(135deg, #f59e0b, #9a3412);
+    color: #fff; font-weight: 800; font-size: 14px;
     padding: 8px 18px; border-radius: 999px;
-    opacity: 0; pointer-events: none; transition: all 0.25s ease;
-    z-index: 20; box-shadow: 0 6px 20px rgba(0,0,0,0.5); text-align: center;
+    opacity: 0; pointer-events: none; transition: all 0.22s ease;
+    z-index: 25; box-shadow: 0 8px 24px rgba(0,0,0,0.6); text-align: center;
+    border: 1px solid #fde047;
   }
   #toast.show { opacity: 1; transform: translateX(-50%) scale(1); }
 
-  /* Bottom Controls */
   .hud-bottom {
-    position: fixed; bottom: 14px; left: 12px; right: 12px;
+    position: fixed; bottom: 12px; left: 10px; right: 10px;
     display: flex; justify-content: space-between; align-items: flex-end;
     pointer-events: none; z-index: 10;
   }
-  .dice-panel {
-    pointer-events: auto;
-    background: rgba(10, 25, 15, 0.9);
-    border: 2px solid #facc15;
-    border-radius: 18px; padding: 10px 16px;
-    display: flex; align-items: center; gap: 12px;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.55);
-  }
-  #dice-btn {
-    width: 62px; height: 62px; border-radius: 14px;
-    border: none; cursor: pointer;
-    background: linear-gradient(145deg, #fffbe6, #e2e8f0);
-    color: #111; font-size: 32px; font-weight: 900;
-    box-shadow: 0 5px 0 #94a3b8, 0 8px 16px rgba(0,0,0,0.4);
-    transition: transform 0.1s;
-  }
-  #dice-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #94a3b8; }
-  #dice-btn.rolling { animation: spinDice 0.14s linear infinite; }
-  @keyframes spinDice { 0% { transform: rotate(0deg) scale(1.06); } 50% { transform: rotate(180deg) scale(0.96); } 100% { transform: rotate(360deg) scale(1.06); } }
-
-  .dice-info { display: flex; flex-direction: column; gap: 3px; }
-  .dice-info .label { font-size: 11px; color: #cbd5e1; text-transform: uppercase; letter-spacing: 0.5px; }
-  .dice-info .status { font-size: 14px; font-weight: 700; color: #fde047; }
-
   .score-box {
     pointer-events: auto;
-    background: rgba(10, 25, 15, 0.85);
-    border: 1px solid rgba(255,255,255,0.2);
-    border-radius: 14px; padding: 8px 12px;
-    font-size: 12px; display: flex; flex-direction: column; gap: 4px;
+    background: rgba(8, 22, 13, 0.88);
+    border: 1px solid rgba(255,255,255,0.22);
+    border-radius: 14px; padding: 8px 11px;
+    font-size: 11px; display: flex; flex-direction: column; gap: 3px;
+    min-width: 110px;
   }
   .score-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 
-  /* Start & Result Overlay */
+  .dice-panel {
+    pointer-events: auto;
+    background: rgba(8, 22, 13, 0.92);
+    border: 2px solid #facc15;
+    border-radius: 18px; padding: 9px 14px;
+    display: flex; align-items: center; gap: 11px;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.65);
+  }
+  #dice-btn {
+    width: 58px; height: 58px; border-radius: 14px;
+    border: none; cursor: pointer;
+    background: linear-gradient(145deg, #fffdf2, #cbd5e1);
+    color: #0f172a; font-size: 30px; font-weight: 900;
+    box-shadow: 0 5px 0 #64748b, 0 8px 16px rgba(0,0,0,0.45);
+    transition: transform 0.1s;
+  }
+  #dice-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #64748b; }
+  #dice-btn.rolling { animation: spinDice 0.12s linear infinite; }
+  @keyframes spinDice { 0% { transform: rotate(0deg) scale(1.08); } 50% { transform: rotate(180deg) scale(0.94); } 100% { transform: rotate(360deg) scale(1.08); } }
+
+  .dice-info { display: flex; flex-direction: column; gap: 2px; max-width: 115px; }
+  .dice-info .label { font-size: 10px; color: #cbd5e1; text-transform: uppercase; letter-spacing: 0.4px; }
+  .dice-info .status { font-size: 12px; font-weight: 800; color: #fde047; line-height: 1.25; }
+
   .modal-backdrop {
     position: fixed; inset: 0;
-    background: radial-gradient(circle at center, rgba(16,42,26,0.92), rgba(5,12,8,0.97));
+    background: radial-gradient(circle at center, rgba(16,46,28,0.92), rgba(4,12,7,0.97));
     display: flex; align-items: center; justify-content: center;
     z-index: 50; padding: 16px;
   }
   .modal-card {
-    background: linear-gradient(180deg, #13311f, #0b1e13);
+    background: linear-gradient(180deg, #153823, #0a1c11);
     border: 2px solid #facc15;
-    border-radius: 22px; padding: 24px 20px; width: 100%; max-width: 360px;
-    text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+    border-radius: 22px; padding: 24px 20px; width: 100%; max-width: 350px;
+    text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.75);
   }
-  .modal-card h1 { font-size: 28px; color: #facc15; margin-bottom: 6px; text-shadow: 0 2px 10px rgba(250,204,21,0.35); }
-  .modal-card p { font-size: 13px; color: #cbd5e1; margin-bottom: 18px; line-height: 1.4; }
+  .modal-card h1 { font-size: 26px; color: #facc15; margin-bottom: 6px; text-shadow: 0 2px 12px rgba(250,204,21,0.4); }
+  .modal-card p { font-size: 12.5px; color: #cbd5e1; margin-bottom: 18px; line-height: 1.45; }
   .mode-btn {
     width: 100%; padding: 13px; margin-bottom: 10px;
     border: none; border-radius: 12px; font-size: 15px; font-weight: 800; cursor: pointer;
@@ -116,10 +113,9 @@
 
 <canvas id="game-canvas"></canvas>
 
-<!-- Top HUD -->
 <div class="hud-top">
-  <div class="turn-pill" id="turn-pill">
-    <span class="dot" id="turn-dot" style="background:#ef4444;"></span>
+  <div class="turn-pill">
+    <span class="dot" id="turn-dot" style="background:#ef4444; color:#ef4444;"></span>
     <span id="turn-name">Lion (You)</span>
   </div>
   <div style="display:flex; gap:6px;">
@@ -130,29 +126,26 @@
 
 <div id="toast"></div>
 
-<!-- Bottom HUD -->
 <div class="hud-bottom">
   <div class="score-box" id="score-box"></div>
   <div class="dice-panel">
     <button id="dice-btn" title="Roll Dice">🎲</button>
     <div class="dice-info">
-      <span class="label">Turn Timer: <span id="timer-val">15</span>s</span>
+      <span class="label">Timer: <span id="timer-val">15</span>s</span>
       <span class="status" id="action-hint">Tap Dice to Roll</span>
     </div>
   </div>
 </div>
 
-<!-- Start / Lobby Modal -->
 <div class="modal-backdrop" id="start-modal">
   <div class="modal-card">
     <h1>🦁 JUNGLE LUDO 3D</h1>
-    <p>4 असली जंगल टीमें • गुफा (Cave Home) • Power Locket Tiles • Cinematic Takedown Camera!</p>
+    <p>Full 52-Tile Classic Board • 4 Gotiyan/Player • गुफा (Cave Home) • Power Locket (+3) • Cinematic Takedown & Particles!</p>
     <button class="mode-btn" onclick="startGame('ai')">▶ Play vs Computer (AI)</button>
     <button class="mode-btn secondary" onclick="startGame('local')">👥 Pass N Play (4 Players)</button>
   </div>
 </div>
 
-<!-- Result Modal -->
 <div class="modal-backdrop" id="result-modal" style="display:none;">
   <div class="modal-card">
     <h1 id="winner-title">🏆 WINNER!</h1>
@@ -161,62 +154,49 @@
   </div>
 </div>
 
-<!-- Three.js CDN -->
 <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
 <script>
-// Future .glb hook: जब आपके पास फ्री .glb मॉडल हों, यहाँ URL डाल दें
-const ANIMAL_GLB_URLS = {
-  red: "",    // e.g. "models/lion.glb"
-  green: "",  // e.g. "models/snake.glb"
-  yellow: "", // e.g. "models/monkey.glb"
-  blue: ""    // e.g. "models/turtle.glb"
-};
+// Future .glb model hook: jab free .glb files ready hon, URL yahan dalen
+const ANIMAL_GLB_URLS = { red: "", green: "", yellow: "", blue: "" };
 
-/* ---------------- AUDIO ENGINE (100% Free Web Audio API) ---------------- */
-let audioCtx = null;
-let sfxEnabled = true;
-
+/* ---------------- AUDIO ENGINE (Web Audio API) ---------------- */
+let audioCtx = null, sfxEnabled = true;
 function initAudio() {
   if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   if (audioCtx.state === 'suspended') audioCtx.resume();
 }
-
-function playTone(freq, endFreq, dur, type='sine', vol=0.14) {
+function playTone(f1, f2, dur, type='sine', vol=0.14) {
   if (!sfxEnabled) return;
   initAudio();
-  const o = audioCtx.createOscillator();
-  const g = audioCtx.createGain();
-  o.type = type;
-  o.frequency.setValueAtTime(freq, audioCtx.currentTime);
-  if (endFreq) o.frequency.exponentialRampToValueAtTime(endFreq, audioCtx.currentTime + dur);
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = type; o.frequency.setValueAtTime(f1, audioCtx.currentTime);
+  if (f2) o.frequency.exponentialRampToValueAtTime(f2, audioCtx.currentTime + dur);
   g.gain.setValueAtTime(vol, audioCtx.currentTime);
   g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-  o.connect(g); g.connect(audioCtx.destination);
-  o.start(); o.stop(audioCtx.currentTime + dur);
+  o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + dur);
 }
-
 const SFX = {
-  click: () => playTone(600, 420, 0.06, 'triangle', 0.1),
-  dice: () => { for (let i=0; i<4; i++) setTimeout(() => playTone(260 + Math.random()*180, 140, 0.05, 'square', 0.06), i*65); },
-  hop: () => playTone(320, 560, 0.09, 'sine', 0.12),
-  six: () => { playTone(380, 760, 0.15, 'triangle', 0.15); setTimeout(() => playTone(520, 1040, 0.2, 'sine', 0.15), 110); },
-  power: () => { playTone(500, 1200, 0.28, 'sine', 0.16); setTimeout(() => playTone(750, 1500, 0.22, 'triangle', 0.12), 140); },
-  cut: (team) => {
-    if (team === 'red') playTone(160, 70, 0.38, 'sawtooth', 0.2);      // Lion Roar
-    else if (team === 'green') playTone(1200, 400, 0.28, 'noise' === 'noise' ? 'sawtooth' : 'sine', 0.08); // Snake Hiss
-    else if (team === 'yellow') { playTone(650, 950, 0.12, 'triangle', 0.15); setTimeout(()=>playTone(900, 500, 0.14, 'triangle', 0.15), 100); } // Monkey
-    else playTone(220, 100, 0.24, 'square', 0.14);                     // Turtle
+  click: () => playTone(620, 400, 0.06, 'triangle', 0.1),
+  dice: () => { for (let i=0; i<5; i++) setTimeout(() => playTone(240+Math.random()*200, 120, 0.05, 'square', 0.06), i*60); },
+  hop: () => playTone(340, 620, 0.09, 'sine', 0.11),
+  six: () => { playTone(392, 784, 0.14, 'triangle', 0.15); setTimeout(() => playTone(523, 1046, 0.22, 'sine', 0.16), 100); },
+  power: () => { playTone(520, 1300, 0.28, 'sine', 0.16); setTimeout(() => playTone(780, 1600, 0.24, 'triangle', 0.13), 120); },
+  cut: (id) => {
+    if (id === 'red') playTone(150, 62, 0.42, 'sawtooth', 0.22);
+    else if (id === 'green') playTone(1300, 420, 0.3, 'sawtooth', 0.09);
+    else if (id === 'yellow') { playTone(680, 1020, 0.12, 'triangle', 0.16); setTimeout(()=>playTone(940, 480, 0.15, 'triangle', 0.15), 100); }
+    else playTone(210, 90, 0.28, 'square', 0.14);
   },
-  win: () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, f*1.02, 0.25, 'triangle', 0.18), i*120))
+  home: () => [523, 659, 784].forEach((f,i) => setTimeout(()=>playTone(f, f*1.02, 0.2, 'triangle', 0.15), i*90)),
+  win: () => [523, 659, 784, 1046, 1318].forEach((f,i) => setTimeout(()=>playTone(f, f*1.02, 0.28, 'triangle', 0.18), i*120))
 };
-
 document.getElementById('sound-btn').onclick = () => {
   sfxEnabled = !sfxEnabled;
   document.getElementById('sound-btn').textContent = sfxEnabled ? '🔊 SFX' : '🔇 OFF';
 };
 document.getElementById('menu-btn').onclick = () => location.reload();
 
-/* ---------------- THREE.JS JUNGLE SCENE ---------------- */
+/* ---------------- THREE.JS SCENE & CINEMATIC CAMERA ---------------- */
 const canvas = document.getElementById('game-canvas');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -225,246 +205,321 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x0f2d1b);
-scene.fog = new THREE.FogExp2(0x0f2d1b, 0.022);
+scene.background = new THREE.Color(0x0c2817);
+scene.fog = new THREE.FogExp2(0x0c2817, 0.02);
 
-const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
-const DEFAULT_CAM_POS = new THREE.Vector3(0, 18.5, 13.5);
-const DEFAULT_CAM_LOOK = new THREE.Vector3(0, 0, 0.5);
+const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 120);
+const DEFAULT_CAM_POS = new THREE.Vector3(0, 21.5, 14.5);
+const DEFAULT_CAM_LOOK = new THREE.Vector3(0, 0, 0.2);
 camera.position.copy(DEFAULT_CAM_POS);
 camera.lookAt(DEFAULT_CAM_LOOK);
 
-// Cinematic Camera target
 let camTargetPos = DEFAULT_CAM_POS.clone();
 let camTargetLook = DEFAULT_CAM_LOOK.clone();
 let camZoomTimeout = null;
+let shakeIntensity = 0;
 
-function focusCamera(pos, look, durationMs = 1500) {
-  camTargetPos.copy(pos);
-  camTargetLook.copy(look);
+function focusCamera(pos, look, ms = 1400, shake = 0) {
+  camTargetPos.copy(pos); camTargetLook.copy(look);
+  if (shake > 0) shakeIntensity = shake;
   clearTimeout(camZoomTimeout);
   camZoomTimeout = setTimeout(() => {
-    camTargetPos.copy(DEFAULT_CAM_POS);
-    camTargetLook.copy(DEFAULT_CAM_LOOK);
-  }, durationMs);
+    camTargetPos.copy(DEFAULT_CAM_POS); camTargetLook.copy(DEFAULT_CAM_LOOK);
+  }, ms);
 }
 
-// Lights
-scene.add(new THREE.AmbientLight(0xd9f99d, 0.55));
-const sun = new THREE.DirectionalLight(0xfffbeb, 1.35);
-sun.position.set(10, 22, 12);
+scene.add(new THREE.HemisphereLight(0xd9f99d, 0x1e3a24, 0.85));
+const sun = new THREE.DirectionalLight(0xfffbeb, 1.45);
+sun.position.set(11, 26, 13);
 sun.castShadow = true;
-sun.shadow.mapSize.width = 1024;
-sun.shadow.mapSize.height = 1024;
-sun.shadow.camera.left = -12; sun.shadow.camera.right = 12;
-sun.shadow.camera.top = 12; sun.shadow.camera.bottom = -12;
+sun.shadow.mapSize.width = 1024; sun.shadow.mapSize.height = 1024;
+sun.shadow.camera.left = -13; sun.shadow.camera.right = 13;
+sun.shadow.camera.top = 13; sun.shadow.camera.bottom = -13;
 scene.add(sun);
 
-// Ground Grass
+// Ground Grass & Board Base
 const ground = new THREE.Mesh(
-  new THREE.CircleGeometry(36, 48),
-  new THREE.MeshStandardMaterial({ color: 0x1e4d2b, roughness: 0.95 })
+  new THREE.CircleGeometry(42, 48),
+  new THREE.MeshStandardMaterial({ color: 0x1b4726, roughness: 0.96 })
 );
-ground.rotation.x = -Math.PI / 2;
-ground.position.y = -0.35;
-ground.receiveShadow = true;
+ground.rotation.x = -Math.PI / 2; ground.position.y = -0.45; ground.receiveShadow = true;
 scene.add(ground);
 
-// Board Base (Wooden/Stone)
-const BOARD_SIZE = 13.6;
+const CELL = 0.96;
+const BOARD_W = CELL * 15.6;
 const boardBase = new THREE.Mesh(
-  new THREE.BoxGeometry(BOARD_SIZE, 0.5, BOARD_SIZE),
-  new THREE.MeshStandardMaterial({ color: 0x452b18, roughness: 0.85 })
+  new THREE.BoxGeometry(BOARD_W, 0.55, BOARD_W),
+  new THREE.MeshStandardMaterial({ color: 0x3b2314, roughness: 0.88 })
 );
-boardBase.position.y = -0.25;
-boardBase.receiveShadow = true;
+boardBase.position.y = -0.28; boardBase.receiveShadow = true;
 scene.add(boardBase);
 
-// Decorative Jungle Trees
-function createTree(x, z, scale = 1) {
+// Jungle Trees & Rocks
+function createTree(x, z, s = 1) {
   const g = new THREE.Group();
-  const trunk = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.18*scale, 0.28*scale, 1.4*scale, 7),
-    new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.9 })
-  );
-  trunk.position.y = 0.7 * scale; trunk.castShadow = true;
-  const leaves = new THREE.Mesh(
-    new THREE.DodecahedronGeometry(0.95*scale, 0),
-    new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.75 })
-  );
-  leaves.position.y = 1.6 * scale; leaves.castShadow = true;
-  g.add(trunk, leaves); g.position.set(x, -0.3, z);
-  scene.add(g);
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18*s, 0.3*s, 1.6*s, 7), new THREE.MeshStandardMaterial({ color: 0x5c3a21 }));
+  trunk.position.y = 0.8*s; trunk.castShadow = true;
+  const top1 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.0*s, 0), new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.8 }));
+  top1.position.y = 1.8*s; top1.castShadow = true;
+  const top2 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.72*s, 0), new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.75 }));
+  top2.position.set(0.25*s, 2.35*s, 0.1*s); top2.castShadow = true;
+  g.add(trunk, top1, top2); g.position.set(x, -0.4, z); scene.add(g);
 }
-[[-8.5,-7],[-9,0],[-8.5,6.5],[8.5,-7],[9,1],[8.5,7],[-3,-9],[3,-9],[-3,9],[3,9]].forEach(([x,z]) => createTree(x, z, 0.85 + Math.random()*0.45));
+[[-9.8,-8.5],[-10.5,-1],[-9.8,7.5],[9.8,-8.5],[10.6,0.5],[9.8,8.5],[-4.2,-10.2],[4.2,-10.2],[-4.2,10.2],[4.2,10.2]].forEach(([x,z]) => createTree(x, z, 0.9+Math.random()*0.4));
 
-// Ambient Flying Birds
 const birds = [];
-for (let i = 0; i < 4; i++) {
-  const bird = new THREE.Mesh(
-    new THREE.ConeGeometry(0.16, 0.45, 3),
-    new THREE.MeshStandardMaterial({ color: 0xfef08a })
-  );
-  bird.rotation.x = Math.PI / 2;
-  bird.position.set((Math.random()-0.5)*16, 4.5 + Math.random()*2.5, (Math.random()-0.5)*12);
-  scene.add(bird);
-  birds.push({ mesh: bird, speed: 0.02 + Math.random()*0.02, angle: Math.random()*Math.PI*2 });
+for (let i=0; i<5; i++) {
+  const b = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.48, 3), new THREE.MeshStandardMaterial({ color: 0xfef08a }));
+  b.rotation.x = Math.PI/2; scene.add(b);
+  birds.push({ mesh: b, speed: 0.015+Math.random()*0.018, angle: Math.random()*Math.PI*2, y: 5+Math.random()*2.5 });
 }
 
-// Center Cave (Home Gufa)
-const caveGroup = new THREE.Group();
-const rock = new THREE.Mesh(
-  new THREE.DodecahedronGeometry(1.55, 1),
-  new THREE.MeshStandardMaterial({ color: 0x57534e, roughness: 0.92 })
-);
-rock.scale.set(1.15, 0.85, 1.15);
-rock.position.y = 0.6; rock.castShadow = true;
-const glow = new THREE.Mesh(
-  new THREE.SphereGeometry(0.6, 12, 12),
-  new THREE.MeshBasicMaterial({ color: 0xfacc15 })
-);
-glow.position.y = 0.45;
-caveGroup.add(rock, glow);
-scene.add(caveGroup);
+// Particle Burst System
+const particles = [];
+function spawnBurst(pos, colorHex, count = 18) {
+  const mat = new THREE.MeshBasicMaterial({ color: colorHex });
+  for (let i=0; i<count; i++) {
+    const m = new THREE.Mesh(new THREE.DodecahedronGeometry(0.12 + Math.random()*0.1, 0), mat);
+    m.position.copy(pos); m.position.y += 0.35;
+    const v = new THREE.Vector3((Math.random()-0.5)*0.22, 0.16+Math.random()*0.2, (Math.random()-0.5)*0.22);
+    scene.add(m);
+    particles.push({ mesh: m, vel: v, life: 1 });
+  }
+}
 
-/* ---------------- BOARD TRACK COORDINATES ---------------- */
-// Simple clear 24-tile loop around the jungle board (easy to see & super smooth)
-const TRACK = [];
-const R = 4.6;
-// Bottom-left -> Bottom-right -> Top-right -> Top-left
-for (let i = 0; i < 6; i++) TRACK.push(new THREE.Vector3(-R + i*(2*R/6), 0, R));
-for (let i = 0; i < 6; i++) TRACK.push(new THREE.Vector3(R, 0, R - i*(2*R/6)));
-for (let i = 0; i < 6; i++) TRACK.push(new THREE.Vector3(R - i*(2*R/6), 0, -R));
-for (let i = 0; i < 6; i++) TRACK.push(new THREE.Vector3(-R, 0, -R + i*(2*R/6)));
+/* ---------------- CLASSIC 15x15 LUDO GRID MATH ---------------- */
+function gridToWorld(r, c) {
+  return new THREE.Vector3((c - 7) * CELL, 0, (r - 7) * CELL);
+}
 
-const SAFE_TILES = new Set([0, 6, 12, 18]);
-const POWER_TILES = new Set([3, 9, 15, 21]); // Special Jungle Locket (+3 steps)
+// 52-tile classic outer loop [row, col]
+const OUTER_RC = [
+  [6,1],[6,2],[6,3],[6,4],[6,5],
+  [5,6],[4,6],[3,6],[2,6],[1,6],[0,6],
+  [0,7],[0,8],
+  [1,8],[2,8],[3,8],[4,8],[5,8],
+  [6,9],[6,10],[6,11],[6,12],[6,13],[6,14],
+  [7,14],[8,14],
+  [8,13],[8,12],[8,11],[8,10],[8,9],
+  [9,8],[10,8],[11,8],[12,8],[13,8],[14,8],
+  [14,7],[14,6],
+  [13,6],[12,6],[11,6],[10,6],[9,6],
+  [8,5],[8,4],[8,3],[8,2],[8,1],[8,0],
+  [7,0],[6,0]
+];
+const OUTER_POS = OUTER_RC.map(([r,c]) => gridToWorld(r, c));
 
-TRACK.forEach((p, idx) => {
-  let color = 0xe7e5e4;
-  if (SAFE_TILES.has(idx)) color = 0x38bdf8;
-  if (POWER_TILES.has(idx)) color = 0xfacc15;
+const SAFE_TILES = new Set([0, 8, 13, 21, 26, 34, 39, 47]);
+const POWER_TILES = new Set([4, 17, 30, 43]); // +3 Extra Steps Locket Tiles
+
+OUTER_POS.forEach((p, idx) => {
+  let color = 0xf5f5f4, emissive = 0x000000;
+  if (SAFE_TILES.has(idx)) { color = 0xbae6fd; }
+  if (POWER_TILES.has(idx)) { color = 0xfacc15; emissive = 0x713f12; }
+  if (idx === 0) color = 0xfca5a5;
+  if (idx === 13) color = 0x86efac;
+  if (idx === 26) color = 0xfef08a;
+  if (idx === 39) color = 0x93c5fd;
   const tile = new THREE.Mesh(
-    new THREE.BoxGeometry(1.15, 0.16, 1.15),
-    new THREE.MeshStandardMaterial({ color, roughness: 0.6, emissive: POWER_TILES.has(idx) ? 0x854d0e : 0x000000 })
+    new THREE.BoxGeometry(CELL*0.92, 0.14, CELL*0.92),
+    new THREE.MeshStandardMaterial({ color, roughness: 0.55, emissive })
   );
-  tile.position.set(p.x, 0.08, p.z);
-  tile.receiveShadow = true;
+  tile.position.set(p.x, 0.06, p.z); tile.receiveShadow = true;
   scene.add(tile);
 });
 
-/* ---------------- 4 ANIMAL TEAMS (PROCEDURAL 3D) ---------------- */
-const TEAMS = [
-  { id: 'red',    name: 'Lion',   hex: 0xef4444, start: 0,  homePos: new THREE.Vector3(-5.8, 0,  5.8) },
-  { id: 'green',  name: 'Snake',  hex: 0x22c55e, start: 6,  homePos: new THREE.Vector3( 5.8, 0,  5.8) },
-  { id: 'yellow', name: 'Monkey', hex: 0xfacc15, start: 12, homePos: new THREE.Vector3( 5.8, 0, -5.8) },
-  { id: 'blue',   name: 'Turtle', hex: 0x3b82f6, start: 18, homePos: new THREE.Vector3(-5.8, 0, -5.8) }
-];
+const HOME_LANES_RC = {
+  red:    [[7,1],[7,2],[7,3],[7,4],[7,5],[7,6]],
+  green:  [[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]],
+  yellow: [[7,13],[7,12],[7,11],[7,10],[7,9],[7,8]],
+  blue:   [[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]]
+};
+const TEAM_COLORS = { red: 0xef4444, green: 0x22c55e, yellow: 0xfacc15, blue: 0x3b82f6 };
 
-function createAnimalMesh(team) {
+Object.entries(HOME_LANES_RC).forEach(([id, cells]) => {
+  cells.forEach(([r,c]) => {
+    const p = gridToWorld(r, c);
+    const t = new THREE.Mesh(
+      new THREE.BoxGeometry(CELL*0.92, 0.14, CELL*0.92),
+      new THREE.MeshStandardMaterial({ color: TEAM_COLORS[id], roughness: 0.5 })
+    );
+    t.position.set(p.x, 0.06, p.z); t.receiveShadow = true; scene.add(t);
+  });
+});
+
+// 4 Corner Base Yards
+const BASE_YARDS = [
+  { id: 'red',    r: 2.5, c: 2.5,  color: 0xb91c1c, spots: [[1.5,1.5],[1.5,3.5],[3.5,1.5],[3.5,3.5]] },
+  { id: 'green',  r: 2.5, c: 11.5, color: 0x15803d, spots: [[1.5,10.5],[1.5,12.5],[3.5,10.5],[3.5,12.5]] },
+  { id: 'yellow', r: 11.5, c: 11.5,color: 0xca8a04, spots: [[10.5,10.5],[10.5,12.5],[12.5,10.5],[12.5,12.5]] },
+  { id: 'blue',   r: 11.5, c: 2.5, color: 0x1d4ed8, spots: [[10.5,1.5],[10.5,3.5],[12.5,1.5],[12.5,3.5]] }
+];
+BASE_YARDS.forEach(y => {
+  const p = gridToWorld(y.r, y.c);
+  const pad = new THREE.Mesh(
+    new THREE.BoxGeometry(CELL*5.4, 0.16, CELL*5.4),
+    new THREE.MeshStandardMaterial({ color: y.color, roughness: 0.65 })
+  );
+  pad.position.set(p.x, 0.04, p.z); pad.receiveShadow = true; scene.add(pad);
+});
+
+// Center Glowing Jungle Cave (Gufa Home)
+const caveGroup = new THREE.Group();
+const rock = new THREE.Mesh(
+  new THREE.DodecahedronGeometry(1.35, 1),
+  new THREE.MeshStandardMaterial({ color: 0x44403c, roughness: 0.94 })
+);
+rock.scale.set(1.1, 0.85, 1.1); rock.position.y = 0.55; rock.castShadow = true;
+const glow = new THREE.Mesh(new THREE.SphereGeometry(0.48, 12, 12), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+glow.position.y = 0.35;
+caveGroup.add(rock, glow); scene.add(caveGroup);
+
+/* ---------------- UPGRADED PROCEDURAL 3D ANIMALS ---------------- */
+function createAnimalMesh(teamId, hex) {
   const g = new THREE.Group();
-  const mat = new THREE.MeshStandardMaterial({ color: team.hex, roughness: 0.45 });
+  const mat = new THREE.MeshStandardMaterial({ color: hex, roughness: 0.42, metalness: 0.08 });
   const dark = new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.7 });
 
-  if (team.id === 'red') { // Lion
-    const body = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.45, 0.75), mat);
-    body.position.y = 0.35; body.castShadow = true;
-    const mane = new THREE.Mesh(new THREE.DodecahedronGeometry(0.42, 0), new THREE.MeshStandardMaterial({ color: 0x7c2d12 }));
-    mane.position.set(0, 0.62, 0.32); mane.castShadow = true;
-    g.add(body, mane);
-  } else if (team.id === 'green') { // Snake
-    const coil = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.14, 10, 20), mat);
-    coil.rotation.x = Math.PI / 2; coil.position.y = 0.16; coil.castShadow = true;
-    const head = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.45, 8), mat);
-    head.position.set(0, 0.55, 0.15); head.castShadow = true;
-    g.add(coil, head);
-  } else if (team.id === 'yellow') { // Monkey
-    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.24, 0.35, 6, 12), mat);
-    body.position.y = 0.4; body.castShadow = true;
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.26, 12, 12), new THREE.MeshStandardMaterial({ color: 0x78350f }));
-    head.position.set(0, 0.8, 0); head.castShadow = true;
-    g.add(body, head);
+  if (teamId === 'red') { // Lion
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.34, 0.58), mat);
+    body.position.y = 0.28; body.castShadow = true;
+    const mane = new THREE.Mesh(new THREE.DodecahedronGeometry(0.32, 0), new THREE.MeshStandardMaterial({ color: 0x7c2d12, roughness: 0.8 }));
+    mane.position.set(0, 0.48, 0.24); mane.castShadow = true;
+    const snout = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.14, 0.16), mat);
+    snout.position.set(0, 0.44, 0.48);
+    g.add(body, mane, snout);
+  } else if (teamId === 'green') { // Snake
+    const coil = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.1, 10, 20), mat);
+    coil.rotation.x = Math.PI/2; coil.position.y = 0.12; coil.castShadow = true;
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 0.42, 8), mat);
+    neck.position.set(0, 0.34, 0.1); neck.castShadow = true;
+    const hood = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 8), new THREE.MeshStandardMaterial({ color: 0x16a34a }));
+    hood.scale.set(1.25, 1, 0.5); hood.position.set(0, 0.5, 0.12); hood.castShadow = true;
+    g.add(coil, neck, hood);
+  } else if (teamId === 'yellow') { // Monkey
+    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.18, 0.28, 6, 12), mat);
+    body.position.y = 0.32; body.castShadow = true;
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 12), new THREE.MeshStandardMaterial({ color: 0x78350f }));
+    head.position.set(0, 0.62, 0.04); head.castShadow = true;
+    const earL = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), mat); earL.position.set(-0.2, 0.64, 0.04);
+    const earR = earL.clone(); earR.position.x = 0.2;
+    g.add(body, head, earL, earR);
   } else { // Turtle
-    const shell = new THREE.Mesh(new THREE.SphereGeometry(0.42, 14, 10, 0, Math.PI*2, 0, Math.PI/2), mat);
-    shell.position.y = 0.12; shell.castShadow = true;
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 10), new THREE.MeshStandardMaterial({ color: 0x166534 }));
-    head.position.set(0, 0.25, 0.44); head.castShadow = true;
+    const shell = new THREE.Mesh(new THREE.SphereGeometry(0.32, 14, 10, 0, Math.PI*2, 0, Math.PI/2), mat);
+    shell.position.y = 0.1; shell.castShadow = true;
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), new THREE.MeshStandardMaterial({ color: 0x166534 }));
+    head.position.set(0, 0.2, 0.34); head.castShadow = true;
     g.add(shell, head);
   }
-  // Shadow ring base
-  const ring = new THREE.Mesh(new THREE.RingGeometry(0.36, 0.48, 20), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }));
+
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(0.3, 0.42, 20),
+    new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide })
+  );
   ring.rotation.x = -Math.PI/2; ring.position.y = 0.02;
   g.add(ring);
+  g.userData.ring = ring;
   return g;
 }
 
-/* ---------------- GAME STATE & LOGIC ---------------- */
-let gameMode = 'ai';
-let currentTurn = 0;
-let isBusy = false;
-let turnTimer = 15;
-let timerInterval = null;
-const WIN_STEPS = TRACK.length; // 24 steps = Cave Home!
+/* ---------------- GAME STATE (4 TOKENS EACH) ---------------- */
+const TEAMS = [
+  { id: 'red',    name: 'Lion',   hex: 0xef4444, start: 0,  lane: HOME_LANES_RC.red,    spots: BASE_YARDS[0].spots },
+  { id: 'green',  name: 'Snake',  hex: 0x22c55e, start: 13, lane: HOME_LANES_RC.green,  spots: BASE_YARDS[1].spots },
+  { id: 'yellow', name: 'Monkey', hex: 0xfacc15, start: 26, lane: HOME_LANES_RC.yellow, spots: BASE_YARDS[2].spots },
+  { id: 'blue',   name: 'Turtle', hex: 0x3b82f6, start: 39, lane: HOME_LANES_RC.blue,   spots: BASE_YARDS[3].spots }
+];
 
-const players = TEAMS.map(t => {
-  const mesh = createAnimalMesh(t);
-  mesh.position.copy(t.homePos);
-  scene.add(mesh);
-  return { ...t, mesh, out: false, steps: 0, wins: 0, hopAnim: 0 };
+const FINISH_STEP = 57; // 0..50 outer, 51..56 home lane, 57 = Cave Home
+let gameMode = 'ai', currentTurn = 0, isBusy = false, waitingForPick = false;
+let currentRoll = 0, movableTokens = [], turnTimer = 15, timerInterval = null;
+
+const tokenMeshes = [];
+const players = TEAMS.map((t, pIdx) => {
+  const tokens = t.spots.map(([r,c], tIdx) => {
+    const basePos = gridToWorld(r, c);
+    const mesh = createAnimalMesh(t.id, t.hex);
+    mesh.position.copy(basePos);
+    const tok = { pIdx, tIdx, mesh, basePos, step: -1, finished: false };
+    mesh.userData.tok = tok;
+    scene.add(mesh);
+    tokenMeshes.push(mesh);
+    return tok;
+  });
+  return { ...t, tokens };
 });
+
+function getTokenWorldPos(p, tok) {
+  if (tok.step === -1) return tok.basePos.clone();
+  if (tok.step >= FINISH_STEP) return new THREE.Vector3(0, 0.3, 0);
+  if (tok.step <= 50) return OUTER_POS[(p.start + tok.step) % 52].clone();
+  const [r,c] = p.lane[tok.step - 51];
+  return gridToWorld(r, c);
+}
+
+function getOuterIndex(p, tok) {
+  if (tok.step < 0 || tok.step > 50) return -1;
+  return (p.start + tok.step) % 52;
+}
 
 function showToast(msg, ms = 1800) {
   const el = document.getElementById('toast');
-  el.textContent = msg;
-  el.classList.add('show');
+  el.textContent = msg; el.classList.add('show');
   setTimeout(() => el.classList.remove('show'), ms);
 }
 
 function updateHUD() {
   const p = players[currentTurn];
-  document.getElementById('turn-dot').style.background = '#' + p.hex.toString(16).padStart(6, '0');
+  const colorStr = '#' + p.hex.toString(16).padStart(6, '0');
+  const dot = document.getElementById('turn-dot');
+  dot.style.background = colorStr; dot.style.color = colorStr;
   document.getElementById('turn-name').textContent = p.name + (gameMode === 'ai' && currentTurn === 0 ? ' (You)' : '');
-  document.getElementById('score-box').innerHTML = players.map(pl =>
-    `<div class="score-row"><span>${pl.name}</span><strong>${pl.out ? pl.steps + '/' + WIN_STEPS : 'BASE'}</strong></div>`
-  ).join('');
+  document.getElementById('score-box').innerHTML = players.map(pl => {
+    const done = pl.tokens.filter(t => t.finished).length;
+    return `<div class="score-row"><span>${pl.name}</span><strong>${done}/4 🏠</strong></div>`;
+  }).join('');
 }
 
 function resetTimer() {
   clearInterval(timerInterval);
-  turnTimer = 15;
-  document.getElementById('timer-val').textContent = turnTimer;
+  turnTimer = 15; document.getElementById('timer-val').textContent = turnTimer;
   timerInterval = setInterval(() => {
-    if (isBusy) return;
-    turnTimer--;
-    document.getElementById('timer-val').textContent = turnTimer;
+    if (isBusy && !waitingForPick) return;
+    turnTimer--; document.getElementById('timer-val').textContent = turnTimer;
     if (turnTimer <= 0) {
-      showToast('⏰ Time Out! Turn Passed');
+      waitingForPick = false;
+      clearHighlights();
+      showToast('⏰ Time Out! Next Turn');
       nextTurn();
     }
   }, 1000);
 }
 
 function startGame(mode) {
-  initAudio();
-  SFX.click();
-  gameMode = mode;
+  initAudio(); SFX.click(); gameMode = mode;
   document.getElementById('start-modal').style.display = 'none';
-  updateHUD();
-  resetTimer();
-  showToast('🎲 Jungle Ludo Started! 6 लाकर गुफा की ओर बढ़ो');
+  updateHUD(); resetTimer();
+  showToast('🎲 6 लाकर जानवर निकालो और गुफा तक पहुँचाओ!');
 }
 
-function getTileIndex(p) {
-  return (p.start + p.steps) % TRACK.length;
+function clearHighlights() {
+  tokenMeshes.forEach(m => { m.userData.ring.material.color.setHex(0xffffff); m.userData.ring.scale.setScalar(1); });
 }
 
-async function moveMeshSmooth(mesh, targetPos, ms = 220) {
-  const start = mesh.position.clone();
-  const t0 = performance.now();
+function highlightMovable(list) {
+  clearHighlights();
+  list.forEach(tok => {
+    tok.mesh.userData.ring.material.color.setHex(0x22ff55);
+    tok.mesh.userData.ring.scale.setScalar(1.38);
+  });
+}
+
+async function moveSmooth(mesh, target, ms = 190) {
+  const start = mesh.position.clone(), t0 = performance.now();
   return new Promise(res => {
     function step(now) {
       const k = Math.min(1, (now - t0) / ms);
-      mesh.position.lerpVectors(start, targetPos, k);
+      mesh.position.lerpVectors(start, target, k);
       mesh.position.y = Math.sin(k * Math.PI) * 0.65;
       if (k < 1) requestAnimationFrame(step);
       else { mesh.position.y = 0; res(); }
@@ -473,126 +528,128 @@ async function moveMeshSmooth(mesh, targetPos, ms = 220) {
   });
 }
 
-async function rollDice() {
-  if (isBusy) return;
-  isBusy = true;
-  initAudio();
-  const btn = document.getElementById('dice-btn');
-  const hint = document.getElementById('action-hint');
-  btn.classList.add('rolling');
-  hint.textContent = 'Rolling...';
-  SFX.dice();
-
-  await new Promise(r => setTimeout(r, 650));
-  const roll = Math.floor(Math.random() * 6) + 1;
-  btn.classList.remove('rolling');
-  btn.textContent = roll;
-
+async function executeMove(tok) {
+  waitingForPick = false;
+  clearHighlights();
   const p = players[currentTurn];
+  let extraTurn = (currentRoll === 6);
 
-  // Not out yet -> need 6
-  if (!p.out) {
-    if (roll === 6) {
-      p.out = true;
-      p.steps = 0;
-      SFX.six();
-      showToast(`🎉 ${p.name} को 6 मिला! Entry Celebration!`);
-      const sp = TRACK[getTileIndex(p)];
-      focusCamera(new THREE.Vector3(sp.x, 4.5, sp.z + 5.5), sp, 1000);
-      await moveMeshSmooth(p.mesh, sp, 350);
-      updateHUD();
-      isBusy = false;
-      hint.textContent = 'Bonus Turn! Roll Again';
-      resetTimer();
-      if (gameMode === 'ai' && currentTurn !== 0) setTimeout(rollDice, 800);
-      return;
-    } else {
-      hint.textContent = `Need 6 to exit`;
-      await new Promise(r => setTimeout(r, 550));
-      nextTurn();
-      return;
+  if (tok.step === -1 && currentRoll === 6) {
+    tok.step = 0;
+    SFX.six();
+    const wp = getTokenWorldPos(p, tok);
+    spawnBurst(wp, p.hex, 14);
+    await moveSmooth(tok.mesh, wp, 300);
+  } else {
+    for (let i=0; i<currentRoll; i++) {
+      if (tok.step >= FINISH_STEP) break;
+      tok.step++; SFX.hop();
+      await moveSmooth(tok.mesh, getTokenWorldPos(p, tok), 160);
     }
   }
 
-  // Move step-by-step
-  hint.textContent = `${p.name} moves ${roll}`;
-  for (let i = 0; i < roll; i++) {
-    if (p.steps >= WIN_STEPS) break;
-    p.steps++;
-    SFX.hop();
-    if (p.steps === WIN_STEPS) {
-      await moveMeshSmooth(p.mesh, new THREE.Vector3(0, 0.3, 0), 320);
-      break;
-    }
-    const tp = TRACK[getTileIndex(p)];
-    await moveMeshSmooth(p.mesh, tp, 190);
-  }
-
-  // Check Win (Cave Entry)
-  if (p.steps >= WIN_STEPS) {
-    SFX.win();
-    clearInterval(timerInterval);
-    focusCamera(new THREE.Vector3(0, 5.5, 6.5), new THREE.Vector3(0, 0.4, 0), 4000);
-    document.getElementById('winner-title').textContent = `🏆 ${p.name.toUpperCase()} WINS!`;
-    document.getElementById('winner-desc').textContent = `${p.name} गुफा (Cave Home) में पहुँच गया और Jungle Ludo जीत लिया!`;
-    document.getElementById('result-modal').style.display = 'flex';
-    return;
-  }
-
-  const curTile = getTileIndex(p);
-
-  // Check Power Locket Tile (+3 extra steps)
-  if (POWER_TILES.has(curTile)) {
+  // Power Locket Tile (+3 Extra Steps)
+  const oIdx = getOuterIndex(p, tok);
+  if (oIdx !== -1 && POWER_TILES.has(oIdx)) {
     SFX.power();
-    showToast(`⚡ POWER LOCKET! ${p.name} +3 Extra Steps!`);
-    for (let i = 0; i < 3; i++) {
-      if (p.steps >= WIN_STEPS) break;
-      p.steps++;
-      SFX.hop();
-      const tp = p.steps === WIN_STEPS ? new THREE.Vector3(0,0.3,0) : TRACK[getTileIndex(p)];
-      await moveMeshSmooth(p.mesh, tp, 180);
+    showToast(`⚡ POWER LOCKET! +3 Extra Steps`);
+    spawnBurst(tok.mesh.position, 0xfacc15, 22);
+    for (let i=0; i<3; i++) {
+      if (tok.step >= FINISH_STEP) break;
+      tok.step++; SFX.hop();
+      await moveSmooth(tok.mesh, getTokenWorldPos(p, tok), 150);
     }
   }
 
-  // Check Takedown / Cut (Mortal Kombat Style Fun Zoom)
-  let captured = false;
-  if (!SAFE_TILES.has(getTileIndex(p))) {
-    for (const enemy of players) {
-      if (enemy.id !== p.id && enemy.out && getTileIndex(enemy) === getTileIndex(p)) {
-        captured = true;
-        const pos = TRACK[getTileIndex(p)];
-        focusCamera(new THREE.Vector3(pos.x + 2.2, 3.6, pos.z + 4.4), pos, 1400);
-        SFX.cut(p.id);
-        showToast(`💥 ${p.name} ने ${enemy.name} को उड़ा दिया! Extra Turn!`);
-        await new Promise(r => setTimeout(r, 450));
-        enemy.out = false; enemy.steps = 0;
-        await moveMeshSmooth(enemy.mesh, enemy.homePos, 400);
-        break;
+  // Cave Home Finish
+  if (tok.step >= FINISH_STEP) {
+    tok.finished = true; extraTurn = true;
+    SFX.home(); spawnBurst(new THREE.Vector3(0,0.5,0), p.hex, 28);
+    showToast(`🏠 ${p.name} का जानवर गुफा में पहुँच गया!`);
+    if (p.tokens.every(t => t.finished)) {
+      SFX.win(); clearInterval(timerInterval);
+      focusCamera(new THREE.Vector3(0, 6, 7), new THREE.Vector3(0, 0.5, 0), 5000, 0.15);
+      document.getElementById('winner-title').textContent = `🏆 ${p.name.toUpperCase()} WINS!`;
+      document.getElementById('winner-desc').textContent = `${p.name} के चारों जानवर गुफा में पहुँच गए!`;
+      document.getElementById('result-modal').style.display = 'flex';
+      return;
+    }
+  }
+
+  // Cinematic Takedown / Cut
+  const finalOuter = getOuterIndex(p, tok);
+  if (finalOuter !== -1 && !SAFE_TILES.has(finalOuter)) {
+    for (const enemyP of players) {
+      if (enemyP.id === p.id) continue;
+      for (const eTok of enemyP.tokens) {
+        if (!eTok.finished && getOuterIndex(enemyP, eTok) === finalOuter) {
+          extraTurn = true;
+          const pos = OUTER_POS[finalOuter];
+          focusCamera(new THREE.Vector3(pos.x + 2.0, 3.8, pos.z + 4.4), pos, 1400, 0.28);
+          SFX.cut(p.id);
+          spawnBurst(pos, 0xffedd5, 32);
+          showToast(`💥 ${p.name} ने ${enemyP.name} को उड़ा दिया! Extra Turn!`);
+          await new Promise(r => setTimeout(r, 400));
+          eTok.step = -1;
+          await moveSmooth(eTok.mesh, eTok.basePos, 380);
+        }
       }
     }
   }
 
   updateHUD();
-
-  if (roll === 6 || captured) {
+  if (extraTurn) {
     isBusy = false;
-    hint.textContent = 'Extra Turn! Roll Again';
+    document.getElementById('action-hint').textContent = 'Bonus Turn! Roll';
     resetTimer();
-    if (gameMode === 'ai' && currentTurn !== 0) setTimeout(rollDice, 850);
+    if (gameMode === 'ai' && currentTurn !== 0) setTimeout(rollDice, 800);
   } else {
     nextTurn();
   }
 }
 
+async function rollDice() {
+  if (isBusy) return;
+  isBusy = true; initAudio();
+  const btn = document.getElementById('dice-btn');
+  const hint = document.getElementById('action-hint');
+  btn.classList.add('rolling'); hint.textContent = 'Rolling...';
+  SFX.dice();
+  await new Promise(r => setTimeout(r, 600));
+  currentRoll = Math.floor(Math.random() * 6) + 1;
+  btn.classList.remove('rolling'); btn.textContent = currentRoll;
+
+  const p = players[currentTurn];
+  movableTokens = p.tokens.filter(t => {
+    if (t.finished) return false;
+    if (t.step === -1) return currentRoll === 6;
+    return t.step + currentRoll <= FINISH_STEP;
+  });
+
+  if (movableTokens.length === 0) {
+    hint.textContent = 'No Move!';
+    await new Promise(r => setTimeout(r, 550));
+    nextTurn();
+    return;
+  }
+
+  if (movableTokens.length === 1 || (gameMode === 'ai' && currentTurn !== 0)) {
+    const pick = movableTokens[Math.floor(Math.random() * movableTokens.length)];
+    await executeMove(pick);
+  } else {
+    waitingForPick = true;
+    highlightMovable(movableTokens);
+    hint.textContent = 'Tap glowing token!';
+    resetTimer();
+  }
+}
+
 function nextTurn() {
   currentTurn = (currentTurn + 1) % players.length;
-  isBusy = false;
+  isBusy = false; waitingForPick = false;
   document.getElementById('action-hint').textContent = 'Tap Dice to Roll';
-  updateHUD();
-  resetTimer();
-  if (gameMode === 'ai' && currentTurn !== 0) {
-    setTimeout(rollDice, 750);
-  }
+  updateHUD(); resetTimer();
+  if (gameMode === 'ai' && currentTurn !== 0) setTimeout(rollDice, 750);
 }
 
 document.getElementById('dice-btn').onclick = () => {
@@ -600,23 +657,48 @@ document.getElementById('dice-btn').onclick = () => {
   rollDice();
 };
 
+// Tap/Click Token Picker (Raycaster)
+const raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2();
+window.addEventListener('pointerdown', (e) => {
+  if (!waitingForPick) return;
+  pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+  pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+  raycaster.setFromCamera(pointer, camera);
+  const hits = raycaster.intersectObjects(movableTokens.map(t => t.mesh), true);
+  if (hits.length > 0) {
+    let obj = hits[0].object;
+    while (obj && !obj.userData.tok) obj = obj.parent;
+    if (obj && obj.userData.tok) executeMove(obj.userData.tok);
+  }
+});
+
 /* ---------------- RENDER LOOP ---------------- */
 function animate() {
   requestAnimationFrame(animate);
-  // Smooth cinematic camera lerp
   camera.position.lerp(camTargetPos, 0.08);
+  if (shakeIntensity > 0.005) {
+    camera.position.x += (Math.random()-0.5) * shakeIntensity;
+    camera.position.y += (Math.random()-0.5) * shakeIntensity;
+    shakeIntensity *= 0.88;
+  }
   camera.lookAt(camTargetLook);
 
-  // Flying birds
   birds.forEach(b => {
     b.angle += b.speed;
-    b.mesh.position.x = Math.cos(b.angle) * 9.5;
-    b.mesh.position.z = Math.sin(b.angle) * 7.5;
+    b.mesh.position.set(Math.cos(b.angle)*11, b.y + Math.sin(b.angle*3)*0.3, Math.sin(b.angle)*8.5);
     b.mesh.rotation.y = -b.angle;
   });
 
-  // Cave glow pulse
-  glow.scale.setScalar(0.9 + Math.sin(performance.now() * 0.004) * 0.15);
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const pt = particles[i];
+    pt.life -= 0.032;
+    pt.mesh.position.add(pt.vel);
+    pt.vel.y -= 0.012;
+    pt.mesh.scale.setScalar(Math.max(0.01, pt.life));
+    if (pt.life <= 0) { scene.remove(pt.mesh); particles.splice(i, 1); }
+  }
+
+  glow.scale.setScalar(0.92 + Math.sin(performance.now()*0.004)*0.14);
   renderer.render(scene, camera);
 }
 animate();

@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Jungle Ludo 3D — V5</title>
+<title>Jungle Ludo 3D — V6</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
-  body { background: #05120a; color: #fff; font-family: system-ui, -apple-system, sans-serif; overflow: hidden; height: 100vh; width: 100vw; }
+  body { background: #041009; color: #fff; font-family: system-ui, -apple-system, sans-serif; overflow: hidden; height: 100vh; width: 100vw; }
   #game-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 
   .hud-top {
@@ -16,17 +16,17 @@
   }
   .turn-pill {
     pointer-events: auto;
-    background: rgba(6, 18, 11, 0.92);
+    background: rgba(5, 16, 10, 0.92);
     border: 2px solid #facc15;
     border-radius: 999px; padding: 7px 14px;
     font-weight: 800; font-size: 13px;
     display: flex; align-items: center; gap: 8px;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.6);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.65);
   }
   .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; box-shadow: 0 0 10px currentColor; }
   .top-btns { display: flex; gap: 5px; pointer-events: auto; }
   .btn-icon {
-    background: rgba(6, 18, 11, 0.92);
+    background: rgba(5, 16, 10, 0.92);
     border: 1px solid rgba(255,255,255,0.28);
     color: #fff; border-radius: 10px;
     padding: 7px 10px; font-size: 11px; font-weight: 700; cursor: pointer;
@@ -60,21 +60,27 @@
   }
   .score-box {
     pointer-events: auto;
-    background: rgba(6, 18, 11, 0.9);
+    background: rgba(5, 16, 10, 0.92);
     border: 1px solid rgba(255,255,255,0.22);
     border-radius: 14px; padding: 8px 11px;
     font-size: 11px; display: flex; flex-direction: column; gap: 3px;
-    min-width: 114px;
+    min-width: 116px;
   }
   .score-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 
+  .dice-wrap { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: auto; }
+  .hist-pill {
+    background: rgba(5, 16, 10, 0.85);
+    border: 1px solid rgba(250,204,21,0.35);
+    border-radius: 999px; padding: 3px 10px;
+    font-size: 10.5px; color: #fde047; font-weight: 700;
+  }
   .dice-panel {
-    pointer-events: auto;
-    background: rgba(6, 18, 11, 0.94);
+    background: rgba(5, 16, 10, 0.95);
     border: 2px solid #facc15;
     border-radius: 18px; padding: 9px 14px;
     display: flex; align-items: center; gap: 11px;
-    box-shadow: 0 10px 28px rgba(0,0,0,0.7);
+    box-shadow: 0 10px 28px rgba(0,0,0,0.72);
   }
   #dice-btn {
     width: 60px; height: 60px; border-radius: 14px;
@@ -98,7 +104,7 @@
 
   .modal-backdrop {
     position: fixed; inset: 0;
-    background: radial-gradient(circle at center, rgba(14,42,25,0.93), rgba(4,10,6,0.98));
+    background: radial-gradient(circle at center, rgba(14,42,25,0.93), rgba(3,9,5,0.98));
     display: flex; align-items: center; justify-content: center;
     z-index: 50; padding: 16px;
   }
@@ -122,10 +128,8 @@
     background: linear-gradient(135deg, #22c55e, #15803d); color: #fff;
     box-shadow: 0 4px 0 #14532d;
   }
-  .mode-btn.secondary {
-    background: linear-gradient(135deg, #f59e0b, #b45309);
-    box-shadow: 0 4px 0 #78350f;
-  }
+  .mode-btn.secondary { background: linear-gradient(135deg, #f59e0b, #b45309); box-shadow: 0 4px 0 #78350f; }
+  .mode-btn.resume { background: linear-gradient(135deg, #3b82f6, #1d4ed8); box-shadow: 0 4px 0 #1e3a8a; }
   .mode-btn:active { transform: translateY(2px); }
 </style>
 </head>
@@ -150,23 +154,27 @@
 
 <div class="hud-bottom">
   <div class="score-box" id="score-box"></div>
-  <div class="dice-panel">
-    <button id="dice-btn" title="Roll Dice">🎲</button>
-    <div class="dice-info">
-      <span class="label">Timer: <span id="timer-val">15</span>s</span>
-      <span class="status" id="action-hint">Tap Dice to Roll</span>
+  <div class="dice-wrap">
+    <div class="hist-pill" id="dice-hist">Rolls: —</div>
+    <div class="dice-panel">
+      <button id="dice-btn" title="Roll Dice">🎲</button>
+      <div class="dice-info">
+        <span class="label">Timer: <span id="timer-val">15</span>s</span>
+        <span class="status" id="action-hint">Tap Dice to Roll</span>
+      </div>
     </div>
   </div>
 </div>
 
 <div class="modal-backdrop" id="start-modal">
   <div class="modal-card">
-    <h1>🦁 JUNGLE LUDO V5</h1>
-    <p>Pinch Zoom & Orbit • Haptics • 3D Power Lockets • Smart AI • Cinematic Takedown FX!</p>
+    <h1>🦁 JUNGLE LUDO V6</h1>
+    <p>Auto-Save Resume • Fireflies • Safe Zone Shields • Dice History • Smart AI & Pinch Zoom!</p>
     <div class="pill-row">
       <button class="opt-pill active" id="tok-4" onclick="setTokenCount(4)">Classic (4 Goti)</button>
       <button class="opt-pill" id="tok-2" onclick="setTokenCount(2)">Fast (2 Goti)</button>
     </div>
+    <button class="mode-btn resume" id="resume-btn" style="display:none;" onclick="resumeGame()">⏯ Resume Last Match</button>
     <button class="mode-btn" onclick="startGame('ai')">▶ Play vs Smart AI</button>
     <button class="mode-btn secondary" onclick="startGame('local')">👥 Pass N Play (4 Players)</button>
   </div>
@@ -176,13 +184,14 @@
   <div class="modal-card">
     <h1 id="winner-title">🏆 WINNER!</h1>
     <p id="winner-desc">Lion ने गुफा में पहुँचकर जंगल जीत लिया!</p>
-    <button class="mode-btn" onclick="location.reload()">🔄 Play Again</button>
+    <button class="mode-btn" onclick="clearSaveAndReload()">🔄 Play Again</button>
   </div>
 </div>
 
 <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
 <script src="https://unpkg.com/three@0.160.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
+const SAVE_KEY = 'jungle_ludo_v6_save';
 const ANIMAL_GLB_URLS = { red: "", green: "", yellow: "", blue: "" };
 
 function buzz(ms) { if (navigator.vibrate) navigator.vibrate(ms); }
@@ -223,8 +232,9 @@ document.getElementById('sound-btn').onclick = () => {
   document.getElementById('sound-btn').textContent = sfxEnabled ? '🔊 SFX' : '🔇 OFF';
 };
 document.getElementById('menu-btn').onclick = () => location.reload();
+function clearSaveAndReload() { localStorage.removeItem(SAVE_KEY); location.reload(); }
 
-/* ---------------- THREE.JS SCENE & PINCH/ORBIT CAMERA ---------------- */
+/* ---------------- THREE.JS SCENE ---------------- */
 const canvas = document.getElementById('game-canvas');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -233,8 +243,8 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x0b2616);
-scene.fog = new THREE.FogExp2(0x0b2616, 0.018);
+scene.background = new THREE.Color(0x0a2214);
+scene.fog = new THREE.FogExp2(0x0a2214, 0.018);
 
 const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 130);
 let camYaw = 0, camPitch = 0.96, camDist = 25.5;
@@ -256,7 +266,7 @@ document.getElementById('cam-btn').onclick = () => {
   camYaw = 0; camPitch = 0.96; camDist = 25.5; focusOverride = null; SFX.click();
 };
 
-scene.add(new THREE.HemisphereLight(0xd9f99d, 0x1e3a24, 0.92));
+scene.add(new THREE.HemisphereLight(0xd9f99d, 0x1e3a24, 0.95));
 const sun = new THREE.DirectionalLight(0xfffbeb, 1.55);
 sun.position.set(11, 26, 13);
 sun.castShadow = true;
@@ -267,7 +277,7 @@ scene.add(sun);
 
 const ground = new THREE.Mesh(
   new THREE.CircleGeometry(46, 48),
-  new THREE.MeshStandardMaterial({ color: 0x174020, roughness: 0.96 })
+  new THREE.MeshStandardMaterial({ color: 0x163d1e, roughness: 0.96 })
 );
 ground.rotation.x = -Math.PI / 2; ground.position.y = -0.45; ground.receiveShadow = true;
 scene.add(ground);
@@ -298,6 +308,16 @@ for (let i=0; i<5; i++) {
   const b = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.48, 3), new THREE.MeshStandardMaterial({ color: 0xfef08a }));
   b.rotation.x = Math.PI/2; scene.add(b);
   birds.push({ mesh: b, speed: 0.015+Math.random()*0.018, angle: Math.random()*Math.PI*2, y: 5.2+Math.random()*2.5 });
+}
+
+// Ambient Jungle Fireflies
+const fireflies = [];
+for (let i=0; i<16; i++) {
+  const ff = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 6), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+  const base = new THREE.Vector3((Math.random()-0.5)*17, 0.9+Math.random()*2.2, (Math.random()-0.5)*17);
+  ff.position.copy(base);
+  scene.add(ff);
+  fireflies.push({ mesh: ff, base, phase: Math.random()*Math.PI*2, speed: 1.2+Math.random()*1.5 });
 }
 
 const particles = [];
@@ -348,6 +368,16 @@ OUTER_POS.forEach((p, idx) => {
   );
   tile.position.set(p.x, 0.06, p.z); tile.receiveShadow = true;
   scene.add(tile);
+
+  // Safe Zone Shield Ring
+  if (SAFE_TILES.has(idx)) {
+    const sh = new THREE.Mesh(
+      new THREE.RingGeometry(0.18, 0.3, 6),
+      new THREE.MeshBasicMaterial({ color: 0x0284c7, side: THREE.DoubleSide })
+    );
+    sh.rotation.x = -Math.PI/2; sh.position.set(p.x, 0.14, p.z);
+    scene.add(sh);
+  }
 
   if (POWER_TILES.has(idx)) {
     const locket = new THREE.Mesh(
@@ -459,7 +489,7 @@ function createAnimalMesh(teamId, hex) {
   return g;
 }
 
-/* ---------------- GAME STATE ---------------- */
+/* ---------------- GAME STATE + AUTO-SAVE ---------------- */
 const TEAMS = [
   { id: 'red',    name: 'Lion',   hex: 0xef4444, start: 0,  lane: HOME_LANES_RC.red,    spots: BASE_YARDS[0].spots },
   { id: 'green',  name: 'Snake',  hex: 0x22c55e, start: 13, lane: HOME_LANES_RC.green,  spots: BASE_YARDS[1].spots },
@@ -468,11 +498,28 @@ const TEAMS = [
 ];
 
 const FINISH_STEP = 57;
-let tokenPerPlayer = 4;
-let gameMode = 'ai', currentTurn = 0, isBusy = false, waitingForPick = false;
+let tokenPerPlayer = 4, gameMode = 'ai', currentTurn = 0, isBusy = false, waitingForPick = false;
 let currentRoll = 0, movableTokens = [], turnTimer = 15, timerInterval = null;
+let rollHistory = [];
 const tokenMeshes = [];
 let players = [];
+
+// Show Resume button if save exists
+try {
+  if (localStorage.getItem(SAVE_KEY)) {
+    document.getElementById('resume-btn').style.display = 'block';
+  }
+} catch(e) {}
+
+function saveState() {
+  try {
+    const data = {
+      tokenPerPlayer, gameMode, currentTurn, rollHistory,
+      tokens: players.map(p => p.tokens.map(t => ({ step: t.step, finished: t.finished })))
+    };
+    localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+  } catch(e) {}
+}
 
 function setTokenCount(n) {
   tokenPerPlayer = n;
@@ -498,6 +545,35 @@ function buildPlayers() {
   });
 }
 
+function resumeGame() {
+  try {
+    const data = JSON.parse(localStorage.getItem(SAVE_KEY));
+    if (!data) return startGame('ai');
+    initAudio(); SFX.click();
+    tokenPerPlayer = data.tokenPerPlayer || 4;
+    gameMode = data.gameMode || 'ai';
+    currentTurn = data.currentTurn || 0;
+    rollHistory = data.rollHistory || [];
+    buildPlayers();
+    data.tokens.forEach((arr, pIdx) => {
+      arr.forEach((st, tIdx) => {
+        if (players[pIdx] && players[pIdx].tokens[tIdx]) {
+          const tok = players[pIdx].tokens[tIdx];
+          tok.step = st.step; tok.finished = st.finished;
+          tok.mesh.position.copy(getTokenWorldPos(players[pIdx], tok));
+        }
+      });
+    });
+    document.getElementById('start-modal').style.display = 'none';
+    updateHistUI(); updateHUD(); resetTimer();
+    showToast('⏯ Match Resumed!');
+    if (gameMode === 'ai' && currentTurn !== 0) setTimeout(rollDice, 800);
+  } catch(e) { startGame('ai'); }
+}
+
+function updateHistUI() {
+  document.getElementById('dice-hist').textContent = 'Rolls: ' + (rollHistory.length ? rollHistory.join(' • ') : '—');
+}
 function showFxBanner(text) {
   const el = document.getElementById('fx-banner');
   el.textContent = text; el.classList.add('show');
@@ -568,10 +644,11 @@ function resetTimer() {
 }
 function startGame(mode) {
   initAudio(); SFX.click(); buzz(30);
-  gameMode = mode; buildPlayers();
+  localStorage.removeItem(SAVE_KEY);
+  gameMode = mode; rollHistory = []; currentTurn = 0; buildPlayers();
   document.getElementById('start-modal').style.display = 'none';
-  updateHUD(); resetTimer();
-  showToast('🎲 2-finger pinch zoom • 1-finger rotate!');
+  updateHistUI(); updateHUD(); resetTimer();
+  showToast('🎲 Auto-Save ON • 6 लाकर शुरुआत करो!');
 }
 function clearHighlights() {
   tokenMeshes.forEach(m => { m.userData.ring.material.color.setHex(0xffffff); m.userData.ring.scale.setScalar(1); });
@@ -634,6 +711,7 @@ async function executeMove(tok) {
     SFX.home(); buzz(70); showFxBanner('CAVE HOME! 🏠');
     spawnBurst(new THREE.Vector3(0,0.5,0), p.hex, 32);
     if (p.tokens.every(t => t.finished)) {
+      localStorage.removeItem(SAVE_KEY);
       SFX.win(); clearInterval(timerInterval);
       focusCamera(new THREE.Vector3(0, 6, 7), new THREE.Vector3(0, 0.5, 0), 5000, 0.16);
       document.getElementById('winner-title').textContent = `🏆 ${p.name.toUpperCase()} WINS!`;
@@ -664,7 +742,7 @@ async function executeMove(tok) {
     }
   }
 
-  updateHUD();
+  updateHUD(); saveState();
   if (extraTurn) {
     isBusy = false; document.getElementById('action-hint').textContent = 'Bonus Turn! Roll';
     resetTimer();
@@ -682,6 +760,8 @@ async function rollDice() {
   await new Promise(r => setTimeout(r, 600));
   currentRoll = Math.floor(Math.random() * 6) + 1;
   btn.classList.remove('rolling'); btn.textContent = currentRoll;
+  rollHistory.unshift(currentRoll); if (rollHistory.length > 3) rollHistory.pop();
+  updateHistUI();
 
   const p = players[currentTurn];
   movableTokens = p.tokens.filter(t => !t.finished && (t.step === -1 ? currentRoll === 6 : t.step + currentRoll <= FINISH_STEP));
@@ -704,7 +784,7 @@ function nextTurn() {
   currentTurn = (currentTurn + 1) % players.length;
   isBusy = false; waitingForPick = false;
   document.getElementById('action-hint').textContent = 'Tap Dice to Roll';
-  updateHUD(); resetTimer();
+  updateHUD(); saveState(); resetTimer();
   if (gameMode === 'ai' && currentTurn !== 0) setTimeout(rollDice, 750);
 }
 document.getElementById('dice-btn').onclick = () => { if (!(gameMode === 'ai' && currentTurn !== 0)) rollDice(); };
@@ -772,6 +852,12 @@ function animate() {
   locketMeshes.forEach((l, i) => {
     l.rotation.y = t * 2.2 + i;
     l.position.y = 0.55 + Math.sin(t * 3 + i) * 0.1;
+  });
+
+  fireflies.forEach(f => {
+    f.mesh.position.x = f.base.x + Math.sin(t * f.speed + f.phase) * 0.6;
+    f.mesh.position.y = f.base.y + Math.cos(t * f.speed * 1.3 + f.phase) * 0.35;
+    f.mesh.scale.setScalar(0.6 + Math.sin(t * 4 + f.phase) * 0.45);
   });
 
   tokenMeshes.forEach((m, i) => {

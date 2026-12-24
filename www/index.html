@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Jungle Ludo 3D — V7</title>
+<title>Jungle Ludo 3D — V8</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
-  body { background: #0d2b18; color: #fff; font-family: system-ui, -apple-system, sans-serif; overflow: hidden; height: 100vh; width: 100vw; }
+  body { background: #0b2615; color: #fff; font-family: system-ui, -apple-system, sans-serif; overflow: hidden; height: 100vh; width: 100vw; }
   #game-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 
   .hud-top {
@@ -168,8 +168,8 @@
 
 <div class="modal-backdrop" id="start-modal">
   <div class="modal-card">
-    <h1>🦁 JUNGLE LUDO V7</h1>
-    <p>3D Cave Archway • Brighter Lighting • 1.35× Bigger Animals • Wooden Base Pillars • Auto-Save & Smart AI!</p>
+    <h1>🦁 JUNGLE LUDO V8</h1>
+    <p>Procedural Grass & Wood Textures • Corner Torches • Dynamic Turn Glow • Realistic Cave Archway • Smart AI!</p>
     <div class="pill-row">
       <button class="opt-pill active" id="tok-4" onclick="setTokenCount(4)">Classic (4 Goti)</button>
       <button class="opt-pill" id="tok-2" onclick="setTokenCount(2)">Fast (2 Goti)</button>
@@ -191,10 +191,38 @@
 <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
 <script src="https://unpkg.com/three@0.160.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
-const SAVE_KEY = 'jungle_ludo_v7_save';
+const SAVE_KEY = 'jungle_ludo_v8_save';
 const ANIMAL_GLB_URLS = { red: "", green: "", yellow: "", blue: "" };
 
 function buzz(ms) { if (navigator.vibrate) navigator.vibrate(ms); }
+
+/* ---------------- PROCEDURAL CANVAS TEXTURES ---------------- */
+function makeGrassTexture() {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#1d4d27'; ctx.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 1400; i++) {
+    ctx.fillStyle = i % 3 === 0 ? '#276734' : (i % 3 === 1 ? '#163d1e' : '#2f7a3e');
+    ctx.fillRect(Math.random()*256, Math.random()*256, 2 + Math.random()*2, 6 + Math.random()*5);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(6, 6);
+  return tex;
+}
+function makeWoodTexture() {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#4a2c18'; ctx.fillRect(0, 0, 256, 256);
+  for (let y = 0; y < 256; y += 3) {
+    ctx.fillStyle = y % 6 === 0 ? 'rgba(0,0,0,0.16)' : 'rgba(255,200,140,0.06)';
+    ctx.fillRect(0, y, 256, 2);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(2, 2);
+  return tex;
+}
 
 /* ---------------- AUDIO ENGINE ---------------- */
 let audioCtx = null, sfxEnabled = true;
@@ -234,7 +262,7 @@ document.getElementById('sound-btn').onclick = () => {
 document.getElementById('menu-btn').onclick = () => location.reload();
 function clearSaveAndReload() { localStorage.removeItem(SAVE_KEY); location.reload(); }
 
-/* ---------------- THREE.JS SCENE (BRIGHTER GOLDEN HOUR) ---------------- */
+/* ---------------- THREE.JS SCENE ---------------- */
 const canvas = document.getElementById('game-canvas');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -244,7 +272,7 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x133821);
-scene.fog = new THREE.FogExp2(0x133821, 0.013);
+scene.fog = new THREE.FogExp2(0x133821, 0.012);
 
 const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 130);
 let camYaw = 0, camPitch = 0.98, camDist = 22.8;
@@ -266,9 +294,8 @@ document.getElementById('cam-btn').onclick = () => {
   camYaw = 0; camPitch = 0.98; camDist = 22.8; focusOverride = null; SFX.click();
 };
 
-// Brighter warm golden-hour lighting
 scene.add(new THREE.HemisphereLight(0xfef9c3, 0x22543d, 1.25));
-const sun = new THREE.DirectionalLight(0xfff7ed, 1.85);
+const sun = new THREE.DirectionalLight(0xfff7ed, 1.9);
 sun.position.set(12, 28, 14);
 sun.castShadow = true;
 sun.shadow.mapSize.width = 1024; sun.shadow.mapSize.height = 1024;
@@ -278,19 +305,30 @@ scene.add(sun);
 
 const ground = new THREE.Mesh(
   new THREE.CircleGeometry(46, 48),
-  new THREE.MeshStandardMaterial({ color: 0x1d4d27, roughness: 0.94 })
+  new THREE.MeshStandardMaterial({ map: makeGrassTexture(), roughness: 0.96 })
 );
 ground.rotation.x = -Math.PI / 2; ground.position.y = -0.45; ground.receiveShadow = true;
 scene.add(ground);
 
 const CELL = 0.96;
-const BOARD_W = CELL * 15.8;
+const BOARD_W = CELL * 15.9;
 const boardBase = new THREE.Mesh(
   new THREE.BoxGeometry(BOARD_W, 0.56, BOARD_W),
-  new THREE.MeshStandardMaterial({ color: 0x4a2c18, roughness: 0.85 })
+  new THREE.MeshStandardMaterial({ map: makeWoodTexture(), roughness: 0.82 })
 );
 boardBase.position.y = -0.28; boardBase.receiveShadow = true;
 scene.add(boardBase);
+
+// Corner Jungle Torches (Mashaal)
+const torchFlames = [];
+const tOff = BOARD_W / 2 - 0.35;
+[[-tOff,-tOff],[tOff,-tOff],[-tOff,tOff],[tOff,tOff]].forEach(([tx, tz]) => {
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 1.15, 6), new THREE.MeshStandardMaterial({ color: 0x5c3a21 }));
+  pole.position.set(tx, 0.55, tz); pole.castShadow = true; scene.add(pole);
+  const flame = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.48, 6), new THREE.MeshBasicMaterial({ color: 0xfb923c }));
+  flame.position.set(tx, 1.32, tz); scene.add(flame);
+  torchFlames.push(flame);
+});
 
 function createTree(x, z, s = 1) {
   const g = new THREE.Group();
@@ -312,7 +350,7 @@ for (let i=0; i<5; i++) {
 }
 
 const fireflies = [];
-for (let i=0; i<16; i++) {
+for (let i=0; i<18; i++) {
   const ff = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 6), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
   const base = new THREE.Vector3((Math.random()-0.5)*17, 0.9+Math.random()*2.2, (Math.random()-0.5)*17);
   ff.position.copy(base); scene.add(ff);
@@ -376,7 +414,6 @@ OUTER_POS.forEach((p, idx) => {
     sh.rotation.x = -Math.PI/2; sh.position.set(p.x, 0.14, p.z);
     scene.add(sh);
   }
-
   if (POWER_TILES.has(idx)) {
     const locket = new THREE.Mesh(
       new THREE.OctahedronGeometry(0.24, 0),
@@ -406,13 +443,14 @@ Object.entries(HOME_LANES_RC).forEach(([id, cells]) => {
   });
 });
 
-// Corner Base Yards with Wooden Pillars
+// Base Yards with Wooden Pillars + Dynamic Turn Glow Frame
 const BASE_YARDS = [
   { id: 'red',    r: 2.5, c: 2.5,  color: 0xdc2626, spots: [[1.5,1.5],[1.5,3.5],[3.5,1.5],[3.5,3.5]] },
   { id: 'green',  r: 2.5, c: 11.5, color: 0x16a34a, spots: [[1.5,10.5],[1.5,12.5],[3.5,10.5],[3.5,12.5]] },
   { id: 'yellow', r: 11.5, c: 11.5,color: 0xeab308, spots: [[10.5,10.5],[10.5,12.5],[12.5,10.5],[12.5,12.5]] },
   { id: 'blue',   r: 11.5, c: 2.5, color: 0x2563eb, spots: [[10.5,1.5],[10.5,3.5],[12.5,1.5],[12.5,3.5]] }
 ];
+const turnGlowFrames = [];
 const pillarMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.85 });
 BASE_YARDS.forEach(y => {
   const p = gridToWorld(y.r, y.c);
@@ -421,6 +459,16 @@ BASE_YARDS.forEach(y => {
     new THREE.MeshStandardMaterial({ color: y.color, roughness: 0.58 })
   );
   pad.position.set(p.x, 0.04, p.z); pad.receiveShadow = true; scene.add(pad);
+
+  const glowFrame = new THREE.Mesh(
+    new THREE.RingGeometry(CELL*2.4, CELL*2.75, 4),
+    new THREE.MeshBasicMaterial({ color: 0xfde047, side: THREE.DoubleSide, transparent: true, opacity: 0 })
+  );
+  glowFrame.rotation.x = -Math.PI/2; glowFrame.rotation.z = Math.PI/4;
+  glowFrame.position.set(p.x, 0.15, p.z);
+  scene.add(glowFrame);
+  turnGlowFrames.push(glowFrame);
+
   const off = CELL * 2.5;
   [[-off,-off],[off,-off],[-off,off],[off,off]].forEach(([dx,dz]) => {
     const pil = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 0.65, 6), pillarMat);
@@ -432,32 +480,19 @@ BASE_YARDS.forEach(y => {
 const caveGroup = new THREE.Group();
 const stoneMat = new THREE.MeshStandardMaterial({ color: 0x78716c, roughness: 0.92 });
 const darkStoneMat = new THREE.MeshStandardMaterial({ color: 0x44403c, roughness: 0.95 });
-
-// Cave archway ring
 const arch = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.34, 8, 18, Math.PI), stoneMat);
-arch.position.set(0, 0.25, 0); arch.castShadow = true;
-caveGroup.add(arch);
-
-// Side rocky pillars
+arch.position.set(0, 0.25, 0); arch.castShadow = true; caveGroup.add(arch);
 [[-0.95, 0.22], [0.95, 0.22]].forEach(([px, py]) => {
   const col = new THREE.Mesh(new THREE.DodecahedronGeometry(0.45, 0), darkStoneMat);
-  col.position.set(px, py, 0); col.scale.set(1, 1.35, 1.15); col.castShadow = true;
-  caveGroup.add(col);
+  col.position.set(px, py, 0); col.scale.set(1, 1.35, 1.15); col.castShadow = true; caveGroup.add(col);
 });
-
-// Glowing golden portal inside the cave
 const glow = new THREE.Mesh(
   new THREE.CircleGeometry(0.72, 20),
   new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide })
 );
-glow.position.set(0, 0.6, -0.05);
-caveGroup.add(glow);
-
-// Green moss crown on top of cave
+glow.position.set(0, 0.6, -0.05); caveGroup.add(glow);
 const moss = new THREE.Mesh(new THREE.DodecahedronGeometry(0.55, 0), new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.85 }));
-moss.scale.set(1.6, 0.45, 1.1); moss.position.set(0, 1.28, 0);
-caveGroup.add(moss);
-
+moss.scale.set(1.6, 0.45, 1.1); moss.position.set(0, 1.28, 0); caveGroup.add(moss);
 scene.add(caveGroup);
 
 /* ---------------- 1.35x BIGGER & CRISP ANIMALS + .GLB HOOK ---------------- */
@@ -467,7 +502,7 @@ function createAnimalMesh(teamId, hex) {
   const inner = new THREE.Group();
   inner.scale.setScalar(1.35);
 
-  if (teamId === 'red') { // Lion
+  if (teamId === 'red') {
     const body = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.34, 0.58), mat);
     body.position.y = 0.28; body.castShadow = true;
     const mane = new THREE.Mesh(new THREE.DodecahedronGeometry(0.32, 0), new THREE.MeshStandardMaterial({ color: 0x7c2d12, roughness: 0.8 }));
@@ -475,7 +510,7 @@ function createAnimalMesh(teamId, hex) {
     const snout = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.14, 0.16), new THREE.MeshStandardMaterial({ color: 0xfde68a }));
     snout.position.set(0, 0.44, 0.48);
     inner.add(body, mane, snout);
-  } else if (teamId === 'green') { // Snake
+  } else if (teamId === 'green') {
     const coil = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.1, 10, 20), mat);
     coil.rotation.x = Math.PI/2; coil.position.y = 0.12; coil.castShadow = true;
     const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 0.42, 8), mat);
@@ -483,7 +518,7 @@ function createAnimalMesh(teamId, hex) {
     const hood = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 8), new THREE.MeshStandardMaterial({ color: 0x4ade80 }));
     hood.scale.set(1.25, 1, 0.5); hood.position.set(0, 0.5, 0.12); hood.castShadow = true;
     inner.add(coil, neck, hood);
-  } else if (teamId === 'yellow') { // Monkey
+  } else if (teamId === 'yellow') {
     const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.18, 0.28, 6, 12), mat);
     body.position.y = 0.32; body.castShadow = true;
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 12), new THREE.MeshStandardMaterial({ color: 0x92400e }));
@@ -491,7 +526,7 @@ function createAnimalMesh(teamId, hex) {
     const earL = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), mat); earL.position.set(-0.2, 0.64, 0.04);
     const earR = earL.clone(); earR.position.x = 0.2;
     inner.add(body, head, earL, earR);
-  } else { // Turtle
+  } else {
     const shell = new THREE.Mesh(new THREE.SphereGeometry(0.32, 14, 10, 0, Math.PI*2, 0, Math.PI/2), mat);
     shell.position.y = 0.1; shell.castShadow = true;
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), new THREE.MeshStandardMaterial({ color: 0x4ade80 }));
@@ -665,7 +700,7 @@ function startGame(mode) {
   gameMode = mode; rollHistory = []; currentTurn = 0; buildPlayers();
   document.getElementById('start-modal').style.display = 'none';
   updateHistUI(); updateHUD(); resetTimer();
-  showToast('🎲 V7 Ready • 6 लाकर गुफा की ओर बढ़ो!');
+  showToast('🎲 V8 Live • 6 लाकर गुफा की ओर बढ़ो!');
 }
 function clearHighlights() {
   tokenMeshes.forEach(m => { m.userData.ring.material.color.setHex(0xffffff); m.userData.ring.scale.setScalar(1); });
@@ -856,6 +891,16 @@ function animate() {
     shakeIntensity *= 0.88;
   }
   camera.lookAt(targetLook);
+
+  // Flickering corner torches
+  torchFlames.forEach((f, i) => {
+    f.scale.set(0.9 + Math.sin(t*9+i)*0.15, 0.85 + Math.cos(t*11+i)*0.22, 0.9 + Math.sin(t*9+i)*0.15);
+  });
+
+  // Dynamic turn spotlight on active player's base yard
+  turnGlowFrames.forEach((fr, i) => {
+    fr.material.opacity = (i === currentTurn) ? (0.45 + Math.sin(t * 4) * 0.25) : 0;
+  });
 
   locketMeshes.forEach((l, i) => { l.rotation.y = t * 2.2 + i; l.position.y = 0.55 + Math.sin(t * 3 + i) * 0.1; });
   fireflies.forEach(f => {

@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Jungle Ludo 3D — V6</title>
+<title>Jungle Ludo 3D — V7</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
-  body { background: #041009; color: #fff; font-family: system-ui, -apple-system, sans-serif; overflow: hidden; height: 100vh; width: 100vw; }
+  body { background: #0d2b18; color: #fff; font-family: system-ui, -apple-system, sans-serif; overflow: hidden; height: 100vh; width: 100vw; }
   #game-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 
   .hud-top {
@@ -16,18 +16,18 @@
   }
   .turn-pill {
     pointer-events: auto;
-    background: rgba(5, 16, 10, 0.92);
+    background: rgba(8, 26, 15, 0.92);
     border: 2px solid #facc15;
     border-radius: 999px; padding: 7px 14px;
     font-weight: 800; font-size: 13px;
     display: flex; align-items: center; gap: 8px;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.65);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.55);
   }
   .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; box-shadow: 0 0 10px currentColor; }
   .top-btns { display: flex; gap: 5px; pointer-events: auto; }
   .btn-icon {
-    background: rgba(5, 16, 10, 0.92);
-    border: 1px solid rgba(255,255,255,0.28);
+    background: rgba(8, 26, 15, 0.92);
+    border: 1px solid rgba(255,255,255,0.3);
     color: #fff; border-radius: 10px;
     padding: 7px 10px; font-size: 11px; font-weight: 700; cursor: pointer;
   }
@@ -38,7 +38,7 @@
     color: #fff; font-weight: 800; font-size: 13.5px;
     padding: 8px 18px; border-radius: 999px;
     opacity: 0; pointer-events: none; transition: all 0.22s ease;
-    z-index: 25; box-shadow: 0 8px 24px rgba(0,0,0,0.7); text-align: center;
+    z-index: 25; box-shadow: 0 8px 24px rgba(0,0,0,0.65); text-align: center;
     border: 1px solid #fde047; max-width: 92vw;
   }
   #toast.show { opacity: 1; transform: translateX(-50%) scale(1); }
@@ -60,8 +60,8 @@
   }
   .score-box {
     pointer-events: auto;
-    background: rgba(5, 16, 10, 0.92);
-    border: 1px solid rgba(255,255,255,0.22);
+    background: rgba(8, 26, 15, 0.92);
+    border: 1px solid rgba(255,255,255,0.24);
     border-radius: 14px; padding: 8px 11px;
     font-size: 11px; display: flex; flex-direction: column; gap: 3px;
     min-width: 116px;
@@ -70,17 +70,17 @@
 
   .dice-wrap { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: auto; }
   .hist-pill {
-    background: rgba(5, 16, 10, 0.85);
-    border: 1px solid rgba(250,204,21,0.35);
+    background: rgba(8, 26, 15, 0.88);
+    border: 1px solid rgba(250,204,21,0.4);
     border-radius: 999px; padding: 3px 10px;
     font-size: 10.5px; color: #fde047; font-weight: 700;
   }
   .dice-panel {
-    background: rgba(5, 16, 10, 0.95);
+    background: rgba(8, 26, 15, 0.95);
     border: 2px solid #facc15;
     border-radius: 18px; padding: 9px 14px;
     display: flex; align-items: center; gap: 11px;
-    box-shadow: 0 10px 28px rgba(0,0,0,0.72);
+    box-shadow: 0 10px 28px rgba(0,0,0,0.68);
   }
   #dice-btn {
     width: 60px; height: 60px; border-radius: 14px;
@@ -104,12 +104,12 @@
 
   .modal-backdrop {
     position: fixed; inset: 0;
-    background: radial-gradient(circle at center, rgba(14,42,25,0.93), rgba(3,9,5,0.98));
+    background: radial-gradient(circle at center, rgba(16,48,28,0.92), rgba(5,16,9,0.98));
     display: flex; align-items: center; justify-content: center;
     z-index: 50; padding: 16px;
   }
   .modal-card {
-    background: linear-gradient(180deg, #163b25, #091a10);
+    background: linear-gradient(180deg, #1a462b, #0b2214);
     border: 2px solid #facc15;
     border-radius: 22px; padding: 24px 20px; width: 100%; max-width: 360px;
     text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.85);
@@ -168,8 +168,8 @@
 
 <div class="modal-backdrop" id="start-modal">
   <div class="modal-card">
-    <h1>🦁 JUNGLE LUDO V6</h1>
-    <p>Auto-Save Resume • Fireflies • Safe Zone Shields • Dice History • Smart AI & Pinch Zoom!</p>
+    <h1>🦁 JUNGLE LUDO V7</h1>
+    <p>3D Cave Archway • Brighter Lighting • 1.35× Bigger Animals • Wooden Base Pillars • Auto-Save & Smart AI!</p>
     <div class="pill-row">
       <button class="opt-pill active" id="tok-4" onclick="setTokenCount(4)">Classic (4 Goti)</button>
       <button class="opt-pill" id="tok-2" onclick="setTokenCount(2)">Fast (2 Goti)</button>
@@ -191,7 +191,7 @@
 <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
 <script src="https://unpkg.com/three@0.160.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
-const SAVE_KEY = 'jungle_ludo_v6_save';
+const SAVE_KEY = 'jungle_ludo_v7_save';
 const ANIMAL_GLB_URLS = { red: "", green: "", yellow: "", blue: "" };
 
 function buzz(ms) { if (navigator.vibrate) navigator.vibrate(ms); }
@@ -234,7 +234,7 @@ document.getElementById('sound-btn').onclick = () => {
 document.getElementById('menu-btn').onclick = () => location.reload();
 function clearSaveAndReload() { localStorage.removeItem(SAVE_KEY); location.reload(); }
 
-/* ---------------- THREE.JS SCENE ---------------- */
+/* ---------------- THREE.JS SCENE (BRIGHTER GOLDEN HOUR) ---------------- */
 const canvas = document.getElementById('game-canvas');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -243,11 +243,11 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x0a2214);
-scene.fog = new THREE.FogExp2(0x0a2214, 0.018);
+scene.background = new THREE.Color(0x133821);
+scene.fog = new THREE.FogExp2(0x133821, 0.013);
 
 const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 130);
-let camYaw = 0, camPitch = 0.96, camDist = 25.5;
+let camYaw = 0, camPitch = 0.98, camDist = 22.8;
 let focusOverride = null, shakeIntensity = 0;
 
 function getOrbitPos() {
@@ -263,12 +263,13 @@ function focusCamera(pos, look, ms = 1400, shake = 0) {
   setTimeout(() => { focusOverride = null; }, ms);
 }
 document.getElementById('cam-btn').onclick = () => {
-  camYaw = 0; camPitch = 0.96; camDist = 25.5; focusOverride = null; SFX.click();
+  camYaw = 0; camPitch = 0.98; camDist = 22.8; focusOverride = null; SFX.click();
 };
 
-scene.add(new THREE.HemisphereLight(0xd9f99d, 0x1e3a24, 0.95));
-const sun = new THREE.DirectionalLight(0xfffbeb, 1.55);
-sun.position.set(11, 26, 13);
+// Brighter warm golden-hour lighting
+scene.add(new THREE.HemisphereLight(0xfef9c3, 0x22543d, 1.25));
+const sun = new THREE.DirectionalLight(0xfff7ed, 1.85);
+sun.position.set(12, 28, 14);
 sun.castShadow = true;
 sun.shadow.mapSize.width = 1024; sun.shadow.mapSize.height = 1024;
 sun.shadow.camera.left = -13; sun.shadow.camera.right = 13;
@@ -277,7 +278,7 @@ scene.add(sun);
 
 const ground = new THREE.Mesh(
   new THREE.CircleGeometry(46, 48),
-  new THREE.MeshStandardMaterial({ color: 0x163d1e, roughness: 0.96 })
+  new THREE.MeshStandardMaterial({ color: 0x1d4d27, roughness: 0.94 })
 );
 ground.rotation.x = -Math.PI / 2; ground.position.y = -0.45; ground.receiveShadow = true;
 scene.add(ground);
@@ -286,18 +287,18 @@ const CELL = 0.96;
 const BOARD_W = CELL * 15.8;
 const boardBase = new THREE.Mesh(
   new THREE.BoxGeometry(BOARD_W, 0.56, BOARD_W),
-  new THREE.MeshStandardMaterial({ color: 0x3b2314, roughness: 0.88 })
+  new THREE.MeshStandardMaterial({ color: 0x4a2c18, roughness: 0.85 })
 );
 boardBase.position.y = -0.28; boardBase.receiveShadow = true;
 scene.add(boardBase);
 
 function createTree(x, z, s = 1) {
   const g = new THREE.Group();
-  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18*s, 0.3*s, 1.6*s, 7), new THREE.MeshStandardMaterial({ color: 0x5c3a21 }));
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18*s, 0.3*s, 1.6*s, 7), new THREE.MeshStandardMaterial({ color: 0x6b4226 }));
   trunk.position.y = 0.8*s; trunk.castShadow = true;
-  const top1 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.0*s, 0), new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.8 }));
+  const top1 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.0*s, 0), new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.78 }));
   top1.position.y = 1.8*s; top1.castShadow = true;
-  const top2 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.72*s, 0), new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.75 }));
+  const top2 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.72*s, 0), new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.72 }));
   top2.position.set(0.25*s, 2.35*s, 0.1*s); top2.castShadow = true;
   g.add(trunk, top1, top2); g.position.set(x, -0.4, z); scene.add(g);
 }
@@ -310,13 +311,11 @@ for (let i=0; i<5; i++) {
   birds.push({ mesh: b, speed: 0.015+Math.random()*0.018, angle: Math.random()*Math.PI*2, y: 5.2+Math.random()*2.5 });
 }
 
-// Ambient Jungle Fireflies
 const fireflies = [];
 for (let i=0; i<16; i++) {
   const ff = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 6), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
   const base = new THREE.Vector3((Math.random()-0.5)*17, 0.9+Math.random()*2.2, (Math.random()-0.5)*17);
-  ff.position.copy(base);
-  scene.add(ff);
+  ff.position.copy(base); scene.add(ff);
   fireflies.push({ mesh: ff, base, phase: Math.random()*Math.PI*2, speed: 1.2+Math.random()*1.5 });
 }
 
@@ -355,21 +354,20 @@ const POWER_TILES = new Set([4, 17, 30, 43]);
 const locketMeshes = [];
 
 OUTER_POS.forEach((p, idx) => {
-  let color = 0xf5f5f4, emissive = 0x000000;
+  let color = 0xfafaf9, emissive = 0x000000;
   if (SAFE_TILES.has(idx)) color = 0xbae6fd;
-  if (POWER_TILES.has(idx)) { color = 0xfacc15; emissive = 0x713f12; }
+  if (POWER_TILES.has(idx)) { color = 0xfacc15; emissive = 0x854d0e; }
   if (idx === 0) color = 0xfca5a5;
   if (idx === 13) color = 0x86efac;
   if (idx === 26) color = 0xfef08a;
   if (idx === 39) color = 0x93c5fd;
   const tile = new THREE.Mesh(
     new THREE.BoxGeometry(CELL*0.92, 0.14, CELL*0.92),
-    new THREE.MeshStandardMaterial({ color, roughness: 0.52, emissive })
+    new THREE.MeshStandardMaterial({ color, roughness: 0.48, emissive })
   );
   tile.position.set(p.x, 0.06, p.z); tile.receiveShadow = true;
   scene.add(tile);
 
-  // Safe Zone Shield Ring
   if (SAFE_TILES.has(idx)) {
     const sh = new THREE.Mesh(
       new THREE.RingGeometry(0.18, 0.3, 6),
@@ -402,77 +400,108 @@ Object.entries(HOME_LANES_RC).forEach(([id, cells]) => {
     const p = gridToWorld(r, c);
     const t = new THREE.Mesh(
       new THREE.BoxGeometry(CELL*0.92, 0.14, CELL*0.92),
-      new THREE.MeshStandardMaterial({ color: TEAM_COLORS[id], roughness: 0.48 })
+      new THREE.MeshStandardMaterial({ color: TEAM_COLORS[id], roughness: 0.45 })
     );
     t.position.set(p.x, 0.06, p.z); t.receiveShadow = true; scene.add(t);
   });
 });
 
+// Corner Base Yards with Wooden Pillars
 const BASE_YARDS = [
-  { id: 'red',    r: 2.5, c: 2.5,  color: 0xb91c1c, spots: [[1.5,1.5],[1.5,3.5],[3.5,1.5],[3.5,3.5]] },
-  { id: 'green',  r: 2.5, c: 11.5, color: 0x15803d, spots: [[1.5,10.5],[1.5,12.5],[3.5,10.5],[3.5,12.5]] },
-  { id: 'yellow', r: 11.5, c: 11.5,color: 0xca8a04, spots: [[10.5,10.5],[10.5,12.5],[12.5,10.5],[12.5,12.5]] },
-  { id: 'blue',   r: 11.5, c: 2.5, color: 0x1d4ed8, spots: [[10.5,1.5],[10.5,3.5],[12.5,1.5],[12.5,3.5]] }
+  { id: 'red',    r: 2.5, c: 2.5,  color: 0xdc2626, spots: [[1.5,1.5],[1.5,3.5],[3.5,1.5],[3.5,3.5]] },
+  { id: 'green',  r: 2.5, c: 11.5, color: 0x16a34a, spots: [[1.5,10.5],[1.5,12.5],[3.5,10.5],[3.5,12.5]] },
+  { id: 'yellow', r: 11.5, c: 11.5,color: 0xeab308, spots: [[10.5,10.5],[10.5,12.5],[12.5,10.5],[12.5,12.5]] },
+  { id: 'blue',   r: 11.5, c: 2.5, color: 0x2563eb, spots: [[10.5,1.5],[10.5,3.5],[12.5,1.5],[12.5,3.5]] }
 ];
+const pillarMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.85 });
 BASE_YARDS.forEach(y => {
   const p = gridToWorld(y.r, y.c);
   const pad = new THREE.Mesh(
     new THREE.BoxGeometry(CELL*5.4, 0.16, CELL*5.4),
-    new THREE.MeshStandardMaterial({ color: y.color, roughness: 0.62 })
+    new THREE.MeshStandardMaterial({ color: y.color, roughness: 0.58 })
   );
   pad.position.set(p.x, 0.04, p.z); pad.receiveShadow = true; scene.add(pad);
+  const off = CELL * 2.5;
+  [[-off,-off],[off,-off],[-off,off],[off,off]].forEach(([dx,dz]) => {
+    const pil = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 0.65, 6), pillarMat);
+    pil.position.set(p.x+dx, 0.35, p.z+dz); pil.castShadow = true; scene.add(pil);
+  });
 });
 
+/* ---------------- REALISTIC 3D CAVE ARCHWAY (GUFA) ---------------- */
 const caveGroup = new THREE.Group();
-const rock = new THREE.Mesh(
-  new THREE.DodecahedronGeometry(1.38, 1),
-  new THREE.MeshStandardMaterial({ color: 0x44403c, roughness: 0.94 })
-);
-rock.scale.set(1.1, 0.85, 1.1); rock.position.y = 0.55; rock.castShadow = true;
-const glow = new THREE.Mesh(new THREE.SphereGeometry(0.48, 12, 12), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
-glow.position.y = 0.35;
-caveGroup.add(rock, glow); scene.add(caveGroup);
+const stoneMat = new THREE.MeshStandardMaterial({ color: 0x78716c, roughness: 0.92 });
+const darkStoneMat = new THREE.MeshStandardMaterial({ color: 0x44403c, roughness: 0.95 });
 
-/* ---------------- PROCEDURAL ANIMALS + .GLB LOADER ---------------- */
+// Cave archway ring
+const arch = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.34, 8, 18, Math.PI), stoneMat);
+arch.position.set(0, 0.25, 0); arch.castShadow = true;
+caveGroup.add(arch);
+
+// Side rocky pillars
+[[-0.95, 0.22], [0.95, 0.22]].forEach(([px, py]) => {
+  const col = new THREE.Mesh(new THREE.DodecahedronGeometry(0.45, 0), darkStoneMat);
+  col.position.set(px, py, 0); col.scale.set(1, 1.35, 1.15); col.castShadow = true;
+  caveGroup.add(col);
+});
+
+// Glowing golden portal inside the cave
+const glow = new THREE.Mesh(
+  new THREE.CircleGeometry(0.72, 20),
+  new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide })
+);
+glow.position.set(0, 0.6, -0.05);
+caveGroup.add(glow);
+
+// Green moss crown on top of cave
+const moss = new THREE.Mesh(new THREE.DodecahedronGeometry(0.55, 0), new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.85 }));
+moss.scale.set(1.6, 0.45, 1.1); moss.position.set(0, 1.28, 0);
+caveGroup.add(moss);
+
+scene.add(caveGroup);
+
+/* ---------------- 1.35x BIGGER & CRISP ANIMALS + .GLB HOOK ---------------- */
 function createAnimalMesh(teamId, hex) {
   const g = new THREE.Group();
-  const mat = new THREE.MeshStandardMaterial({ color: hex, roughness: 0.4, metalness: 0.08 });
+  const mat = new THREE.MeshStandardMaterial({ color: hex, roughness: 0.36, metalness: 0.08 });
   const inner = new THREE.Group();
-  if (teamId === 'red') {
+  inner.scale.setScalar(1.35);
+
+  if (teamId === 'red') { // Lion
     const body = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.34, 0.58), mat);
     body.position.y = 0.28; body.castShadow = true;
     const mane = new THREE.Mesh(new THREE.DodecahedronGeometry(0.32, 0), new THREE.MeshStandardMaterial({ color: 0x7c2d12, roughness: 0.8 }));
     mane.position.set(0, 0.48, 0.24); mane.castShadow = true;
-    const snout = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.14, 0.16), mat);
+    const snout = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.14, 0.16), new THREE.MeshStandardMaterial({ color: 0xfde68a }));
     snout.position.set(0, 0.44, 0.48);
     inner.add(body, mane, snout);
-  } else if (teamId === 'green') {
+  } else if (teamId === 'green') { // Snake
     const coil = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.1, 10, 20), mat);
     coil.rotation.x = Math.PI/2; coil.position.y = 0.12; coil.castShadow = true;
     const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 0.42, 8), mat);
     neck.position.set(0, 0.34, 0.1); neck.castShadow = true;
-    const hood = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 8), new THREE.MeshStandardMaterial({ color: 0x16a34a }));
+    const hood = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 8), new THREE.MeshStandardMaterial({ color: 0x4ade80 }));
     hood.scale.set(1.25, 1, 0.5); hood.position.set(0, 0.5, 0.12); hood.castShadow = true;
     inner.add(coil, neck, hood);
-  } else if (teamId === 'yellow') {
+  } else if (teamId === 'yellow') { // Monkey
     const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.18, 0.28, 6, 12), mat);
     body.position.y = 0.32; body.castShadow = true;
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 12), new THREE.MeshStandardMaterial({ color: 0x78350f }));
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 12), new THREE.MeshStandardMaterial({ color: 0x92400e }));
     head.position.set(0, 0.62, 0.04); head.castShadow = true;
     const earL = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), mat); earL.position.set(-0.2, 0.64, 0.04);
     const earR = earL.clone(); earR.position.x = 0.2;
     inner.add(body, head, earL, earR);
-  } else {
+  } else { // Turtle
     const shell = new THREE.Mesh(new THREE.SphereGeometry(0.32, 14, 10, 0, Math.PI*2, 0, Math.PI/2), mat);
     shell.position.y = 0.1; shell.castShadow = true;
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), new THREE.MeshStandardMaterial({ color: 0x166534 }));
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), new THREE.MeshStandardMaterial({ color: 0x4ade80 }));
     head.position.set(0, 0.2, 0.34); head.castShadow = true;
     inner.add(shell, head);
   }
   g.add(inner); g.userData.inner = inner;
 
   const ring = new THREE.Mesh(
-    new THREE.RingGeometry(0.3, 0.42, 20),
+    new THREE.RingGeometry(0.36, 0.48, 22),
     new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide })
   );
   ring.rotation.x = -Math.PI/2; ring.position.y = 0.02;
@@ -481,7 +510,7 @@ function createAnimalMesh(teamId, hex) {
   const glbUrl = ANIMAL_GLB_URLS[teamId];
   if (glbUrl && THREE.GLTFLoader) {
     new THREE.GLTFLoader().load(glbUrl, (gltf) => {
-      const m = gltf.scene; m.scale.setScalar(0.6);
+      const m = gltf.scene; m.scale.setScalar(0.75);
       m.traverse(ch => { if (ch.isMesh) ch.castShadow = true; });
       inner.clear(); inner.add(m);
     });
@@ -504,36 +533,29 @@ let rollHistory = [];
 const tokenMeshes = [];
 let players = [];
 
-// Show Resume button if save exists
 try {
-  if (localStorage.getItem(SAVE_KEY)) {
-    document.getElementById('resume-btn').style.display = 'block';
-  }
+  if (localStorage.getItem(SAVE_KEY)) document.getElementById('resume-btn').style.display = 'block';
 } catch(e) {}
 
 function saveState() {
   try {
-    const data = {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
       tokenPerPlayer, gameMode, currentTurn, rollHistory,
       tokens: players.map(p => p.tokens.map(t => ({ step: t.step, finished: t.finished })))
-    };
-    localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+    }));
   } catch(e) {}
 }
-
 function setTokenCount(n) {
   tokenPerPlayer = n;
   document.getElementById('tok-4').classList.toggle('active', n === 4);
   document.getElementById('tok-2').classList.toggle('active', n === 2);
   SFX.click();
 }
-
 function buildPlayers() {
   tokenMeshes.forEach(m => scene.remove(m));
   tokenMeshes.length = 0;
   players = TEAMS.map((t, pIdx) => {
-    const activeSpots = t.spots.slice(0, tokenPerPlayer);
-    const tokens = activeSpots.map(([r,c], tIdx) => {
+    const tokens = t.spots.slice(0, tokenPerPlayer).map(([r,c], tIdx) => {
       const basePos = gridToWorld(r, c);
       const mesh = createAnimalMesh(t.id, t.hex);
       mesh.position.copy(basePos);
@@ -544,16 +566,13 @@ function buildPlayers() {
     return { ...t, tokens };
   });
 }
-
 function resumeGame() {
   try {
     const data = JSON.parse(localStorage.getItem(SAVE_KEY));
     if (!data) return startGame('ai');
     initAudio(); SFX.click();
-    tokenPerPlayer = data.tokenPerPlayer || 4;
-    gameMode = data.gameMode || 'ai';
-    currentTurn = data.currentTurn || 0;
-    rollHistory = data.rollHistory || [];
+    tokenPerPlayer = data.tokenPerPlayer || 4; gameMode = data.gameMode || 'ai';
+    currentTurn = data.currentTurn || 0; rollHistory = data.rollHistory || [];
     buildPlayers();
     data.tokens.forEach((arr, pIdx) => {
       arr.forEach((st, tIdx) => {
@@ -595,7 +614,6 @@ function getOuterIndex(p, tok) {
   if (tok.step < 0 || tok.step > 50) return -1;
   return (p.start + tok.step) % 52;
 }
-
 function chooseSmartAIMove(p, list, roll) {
   let best = list[0], bestScore = -999;
   for (const tok of list) {
@@ -618,7 +636,6 @@ function chooseSmartAIMove(p, list, roll) {
   }
   return best;
 }
-
 function updateHUD() {
   const p = players[currentTurn];
   const colorStr = '#' + p.hex.toString(16).padStart(6, '0');
@@ -648,7 +665,7 @@ function startGame(mode) {
   gameMode = mode; rollHistory = []; currentTurn = 0; buildPlayers();
   document.getElementById('start-modal').style.display = 'none';
   updateHistUI(); updateHUD(); resetTimer();
-  showToast('🎲 Auto-Save ON • 6 लाकर शुरुआत करो!');
+  showToast('🎲 V7 Ready • 6 लाकर गुफा की ओर बढ़ो!');
 }
 function clearHighlights() {
   tokenMeshes.forEach(m => { m.userData.ring.material.color.setHex(0xffffff); m.userData.ring.scale.setScalar(1); });
@@ -673,17 +690,14 @@ async function moveSmooth(mesh, target, ms = 180) {
     requestAnimationFrame(step);
   });
 }
-
 async function executeMove(tok) {
   waitingForPick = false; clearHighlights();
   const p = players[currentTurn];
   let extraTurn = (currentRoll === 6);
 
   if (tok.step === -1 && currentRoll === 6) {
-    tok.step = 0; SFX.six(); buzz(40);
-    showFxBanner('ENTRY! 🎉');
-    const wp = getTokenWorldPos(p, tok);
-    spawnBurst(wp, p.hex, 18);
+    tok.step = 0; SFX.six(); buzz(40); showFxBanner('ENTRY! 🎉');
+    const wp = getTokenWorldPos(p, tok); spawnBurst(wp, p.hex, 18);
     await moveSmooth(tok.mesh, wp, 300);
   } else {
     for (let i=0; i<currentRoll; i++) {
@@ -695,8 +709,7 @@ async function executeMove(tok) {
 
   const oIdx = getOuterIndex(p, tok);
   if (oIdx !== -1 && POWER_TILES.has(oIdx)) {
-    SFX.power(); buzz([30, 30, 50]);
-    showFxBanner('+3 BOOST! ⚡');
+    SFX.power(); buzz([30, 30, 50]); showFxBanner('+3 BOOST! ⚡');
     showToast(`⚡ POWER LOCKET! +3 Extra Steps`);
     spawnBurst(tok.mesh.position, 0xfacc15, 26);
     for (let i=0; i<3; i++) {
@@ -730,8 +743,7 @@ async function executeMove(tok) {
           extraTurn = true;
           const pos = OUTER_POS[finalOuter];
           focusCamera(new THREE.Vector3(pos.x + 2.0, 3.8, pos.z + 4.4), pos, 1400, 0.3);
-          SFX.cut(p.id); buzz([60, 40, 80]);
-          showFxBanner('TAKEDOWN! 💥');
+          SFX.cut(p.id); buzz([60, 40, 80]); showFxBanner('TAKEDOWN! 💥');
           spawnBurst(pos, 0xffedd5, 36);
           showToast(`💥 ${p.name} ने ${enemyP.name} को उड़ा दिया! Extra Turn!`);
           await new Promise(r => setTimeout(r, 380));
@@ -795,28 +807,24 @@ const activePointers = new Map();
 let lastPinchDist = 0, dragMoved = false;
 
 canvas.addEventListener('pointerdown', (e) => {
-  activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  dragMoved = false;
+  activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY }); dragMoved = false;
   if (activePointers.size === 2) {
     const pts = [...activePointers.values()];
     lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
   }
 });
 canvas.addEventListener('pointermove', (e) => {
-  const prev = activePointers.get(e.pointerId);
-  if (!prev) return;
+  const prev = activePointers.get(e.pointerId); if (!prev) return;
   if (activePointers.size === 2) {
     activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     const pts = [...activePointers.values()];
     const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-    if (lastPinchDist > 0) camDist = Math.max(12, Math.min(36, camDist - (dist - lastPinchDist) * 0.06));
-    lastPinchDist = dist; dragMoved = true;
-    return;
+    if (lastPinchDist > 0) camDist = Math.max(12, Math.min(34, camDist - (dist - lastPinchDist) * 0.06));
+    lastPinchDist = dist; dragMoved = true; return;
   }
   const dx = e.clientX - prev.x, dy = e.clientY - prev.y;
   if (Math.hypot(dx, dy) > 4) dragMoved = true;
-  camYaw -= dx * 0.007;
-  camPitch = Math.max(0.42, Math.min(1.42, camPitch + dy * 0.006));
+  camYaw -= dx * 0.007; camPitch = Math.max(0.42, Math.min(1.42, camPitch + dy * 0.006));
   activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 });
 canvas.addEventListener('pointerup', (e) => {
@@ -849,35 +857,25 @@ function animate() {
   }
   camera.lookAt(targetLook);
 
-  locketMeshes.forEach((l, i) => {
-    l.rotation.y = t * 2.2 + i;
-    l.position.y = 0.55 + Math.sin(t * 3 + i) * 0.1;
-  });
-
+  locketMeshes.forEach((l, i) => { l.rotation.y = t * 2.2 + i; l.position.y = 0.55 + Math.sin(t * 3 + i) * 0.1; });
   fireflies.forEach(f => {
     f.mesh.position.x = f.base.x + Math.sin(t * f.speed + f.phase) * 0.6;
     f.mesh.position.y = f.base.y + Math.cos(t * f.speed * 1.3 + f.phase) * 0.35;
     f.mesh.scale.setScalar(0.6 + Math.sin(t * 4 + f.phase) * 0.45);
   });
-
-  tokenMeshes.forEach((m, i) => {
-    if (m.userData.inner) m.userData.inner.position.y = Math.sin(t * 2.8 + i) * 0.025;
-  });
-
+  tokenMeshes.forEach((m, i) => { if (m.userData.inner) m.userData.inner.position.y = Math.sin(t * 2.8 + i) * 0.03; });
   birds.forEach(b => {
     b.angle += b.speed;
     b.mesh.position.set(Math.cos(b.angle)*11, b.y + Math.sin(b.angle*3)*0.3, Math.sin(b.angle)*8.5);
     b.mesh.rotation.y = -b.angle;
   });
-
   for (let i = particles.length - 1; i >= 0; i--) {
     const pt = particles[i]; pt.life -= 0.032;
     pt.mesh.position.add(pt.vel); pt.vel.y -= 0.012;
     pt.mesh.scale.setScalar(Math.max(0.01, pt.life));
     if (pt.life <= 0) { scene.remove(pt.mesh); particles.splice(i, 1); }
   }
-
-  glow.scale.setScalar(0.92 + Math.sin(t * 4) * 0.14);
+  glow.scale.setScalar(0.95 + Math.sin(t * 4) * 0.08);
   renderer.render(scene, camera);
 }
 animate();
